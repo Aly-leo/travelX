@@ -1,48 +1,38 @@
-import { Pressable, View } from "react-native";
+import { Pressable } from "react-native";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
-import type { FiltreCategorie } from "../hooks/useDeparts";
-
-const options: FiltreCategorie[] = ["Tous", "Bus", "Avion", "Train"];
 
 type Props = {
-  actif: FiltreCategorie;
-  onChoisir: (filtre: FiltreCategorie) => void;
+  actif: boolean;
+  onBasculer: () => void;
 };
 
-// Pastilles de filtre par type de transport.
-export function Filtres({ actif, onChoisir }: Props) {
+// Pastille de filtre (ouverte par le bouton « Filtrer ») : ne garder que les départs avec des places.
+export function Filtres({ actif, onBasculer }: Props) {
   const { palette, espacements, rayons } = useTheme();
 
   return (
-    <View style={{ flexDirection: "row", gap: espacements.s, flexWrap: "wrap" }}>
-      {options.map((option) => {
-        const selectionne = option === actif;
-        return (
-          <Pressable
-            key={option}
-            onPress={() => onChoisir(option)}
-            hitSlop={4}
-            accessibilityRole="button"
-            accessibilityLabel={`Filtrer : ${option}`}
-            accessibilityState={{ selected: selectionne }}
-            style={{
-              height: 40,
-              paddingHorizontal: espacements.m,
-              borderRadius: rayons.pilule,
-              borderWidth: 1,
-              borderColor: selectionne ? palette.primaire : palette.bordure,
-              backgroundColor: selectionne ? palette.primaire : palette.surface,
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Texte variante="libelle" couleur={selectionne ? "surPrimaire" : "texte"}>
-              {option}
-            </Texte>
-          </Pressable>
-        );
-      })}
-    </View>
+    <Pressable
+      onPress={onBasculer}
+      hitSlop={4}
+      accessibilityRole="button"
+      accessibilityLabel="Afficher uniquement les départs avec des places"
+      accessibilityState={{ selected: actif }}
+      style={{
+        alignSelf: "flex-start",
+        height: 40,
+        paddingHorizontal: espacements.m,
+        borderRadius: rayons.pilule,
+        borderWidth: 1,
+        borderColor: actif ? palette.primaire : palette.bordure,
+        backgroundColor: actif ? palette.primaire : palette.fondCarte,
+        alignItems: "center",
+        justifyContent: "center",
+      }}
+    >
+      <Texte variante="libelle" couleur={actif ? "surPrimaire" : "texte"}>
+        Places disponibles uniquement
+      </Texte>
+    </Pressable>
   );
 }

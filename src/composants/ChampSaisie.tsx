@@ -15,6 +15,8 @@ type Props = {
   placeholder?: string;
   keyboardType?: KeyboardTypeOptions;
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
+  // Étiquette seulement pour l'accessibilité (le placeholder fait office de libellé visible).
+  etiquetteMasquee?: boolean;
 };
 
 // Champ de saisie : états Repos, Focus, Erreur, Désactivé.
@@ -28,6 +30,7 @@ export function ChampSaisie({
   placeholder,
   keyboardType,
   autoCapitalize = "none",
+  etiquetteMasquee = false,
 }: Props) {
   const { palette, espacements, rayons, typographie } = useTheme();
   const [focus, setFocus] = useState(false);
@@ -36,9 +39,11 @@ export function ChampSaisie({
 
   return (
     <View style={{ gap: espacements.xs }}>
-      <Texte variante="legende" couleur="texteSecondaire">
-        {etiquette}
-      </Texte>
+      {etiquetteMasquee ? null : (
+        <Texte variante="legende" couleur="texteSecondaire">
+          {etiquette}
+        </Texte>
+      )}
       <TextInput
         value={valeur}
         onChangeText={onChangeText}
