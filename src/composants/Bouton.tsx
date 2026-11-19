@@ -14,11 +14,22 @@ type Props = {
   // « petite » : bouton compact de 36 dp (zone tactile agrandie à 48 dp avec hitSlop), pour les cartes.
   taille?: "normale" | "petite";
   icone?: keyof typeof Ionicons.glyphMap;
+  // Place l'icône après le titre (ex. flèche de « Se connecter »).
+  iconeApres?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
 // Bouton : 4 types × états repos / appuyé (opacité) / désactivé. Hauteur minimale 48 dp.
-export function Bouton({ titre, onPress, type = "primaire", desactive = false, taille = "normale", icone, style }: Props) {
+export function Bouton({
+  titre,
+  onPress,
+  type = "primaire",
+  desactive = false,
+  taille = "normale",
+  icone,
+  iconeApres = false,
+  style,
+}: Props) {
   const { palette, espacements, rayons } = useTheme();
   const petite = taille === "petite";
 
@@ -50,10 +61,11 @@ export function Bouton({ titre, onPress, type = "primaire", desactive = false, t
       ]}
     >
       <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.s }}>
-        {icone ? <Ionicons name={icone} size={18} color={palette[couleurTexte]} /> : null}
+        {icone && !iconeApres ? <Ionicons name={icone} size={18} color={palette[couleurTexte]} /> : null}
         <Texte variante={petite ? "legendeGras" : "libelle"} couleur={couleurTexte}>
           {titre}
         </Texte>
+        {icone && iconeApres ? <Ionicons name={icone} size={16} color={palette[couleurTexte]} /> : null}
       </View>
     </Pressable>
   );
