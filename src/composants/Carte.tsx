@@ -1,69 +1,113 @@
-import { View } from "react-native";
+import { Image, View, type ImageSourcePropType } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
 import { Bouton } from "./Bouton";
 import { Texte } from "./Texte";
 
+type NomIcone = keyof typeof Ionicons.glyphMap;
+
+export type InfoCarte = {
+  icone: NomIcone;
+  texte: string;
+  // Information d'alerte (ex. « Complet »), affichée avec la couleur d'erreur.
+  alerte?: boolean;
+};
+
 type Props = {
+  image: ImageSourcePropType;
+  surtitre: string;
+  badge?: NomIcone;
   titre: string;
-  sousTitre: string;
-  info: string;
   prix: number;
+  mention: string;
+  infos: InfoCarte[];
   actionTitre: string;
   onAction: () => void;
   actionDesactivee?: boolean;
-  horizontale?: boolean;
 };
 
-// Carte : titre, sous-titre, info, prix formaté et bouton d'action. Variante horizontale pour l'Accueil.
+// Carte horizontale de la maquette : photo, surtitre (+ badge), titre, prix et mention,
+// pastilles d'information et bouton d'action.
 export function Carte({
+  image,
+  surtitre,
+  badge,
   titre,
-  sousTitre,
-  info,
   prix,
+  mention,
+  infos,
   actionTitre,
   onAction,
   actionDesactivee = false,
-  horizontale = false,
 }: Props) {
   const { palette, espacements, rayons } = useTheme();
-
-  const textes = (
-    <View style={{ flex: 1, gap: espacements.xs }}>
-      <Texte variante="sousTitre">{titre}</Texte>
-      <Texte variante="corps" couleur="texteSecondaire">
-        {sousTitre}
-      </Texte>
-      <Texte variante="legende" couleur={actionDesactivee ? "erreur" : "texteSecondaire"}>
-        {info}
-      </Texte>
-    </View>
-  );
-
-  const action = (
-    <View style={{ gap: espacements.s, alignItems: horizontale ? "flex-end" : "stretch" }}>
-      <Texte variante="libelle" couleur="primaire">
-        {formaterPrix(prix)}
-      </Texte>
-      <Bouton titre={actionTitre} onPress={onAction} desactive={actionDesactivee} />
-    </View>
-  );
 
   return (
     <View
       style={{
-        padding: espacements.m,
+        padding: 12,
+        gap: 10,
         borderRadius: rayons.moyen,
         borderWidth: 1,
         borderColor: palette.bordure,
-        backgroundColor: palette.surface,
-        gap: espacements.m,
-        flexDirection: horizontale ? "row" : "column",
-        alignItems: horizontale ? "center" : "stretch",
+        backgroundColor: palette.fondCarte,
       }}
     >
-      {textes}
-      {action}
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espacements.s }}>
+        <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
+          <Image
+            source={image}
+            resizeMode="cover"
+            accessibilityLabel={surtitre}
+            style={{ width: 40, height: 40, borderRadius: rayons.petit, backgroundColor: palette.surface }}
+          />
+          <View style={{ flex: 1 }}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.xs }}>
+              <Texte variante="legendeGras" couleur="texteSecondaire" numberOfLines={1} style={{ flexShrink: 1 }}>
+                {surtitre}
+              </Texte>
+              {badge ? <Ionicons name={badge} size={12} color={palette.primaire} /> : null}
+            </View>
+            <Texte variante="libelle" numberOfLines={1}>
+              {titre}
+            </Texte>
+          </View>
+        </View>
+        <View style={{ alignItems: "flex-end" }}>
+          <Texte variante="sousTitreGras" couleur="primaireFonce">
+            {formaterPrix(prix)}
+          </Texte>
+          <Texte variante="micro" couleur="texteSecondaire">
+            {mention}
+          </Texte>
+        </View>
+      </View>
+
+      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: espacements.xs }}>
+        <View style={{ flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6, paddingRight: espacements.s }}>
+          {infos.map((info) => (
+            <View
+              key={info.texte}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: espacements.xs,
+                paddingHorizontal: espacements.s,
+                paddingVertical: espacements.xs,
+                borderRadius: rayons.pilule,
+                backgroundColor: palette.teinte,
+              }}
+            >
+              <Ionicons name={info.icone} size={12} color={info.alerte ? palette.erreur : palette.primaireFonce} />
+              <Texte variante="legende" couleur={info.alerte ? "erreur" : "primaireFonce"}>
+                {info.texte}
+              </Texte>
+            </View>
+          ))}
+        </View>
+        <Bouton titre={actionTitre} onPress={onAction} desactive={actionDesactivee} taille="petite" />
+      </View>
     </View>
   );
 }

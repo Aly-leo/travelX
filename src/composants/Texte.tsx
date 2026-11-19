@@ -5,7 +5,7 @@ import type { VarianteTexte } from "@/theme/tokens";
 
 type Props = TextProps & {
   variante?: VarianteTexte;
-  couleur?: "texte" | "texteSecondaire" | "primaire" | "erreur" | "surPrimaire";
+  couleur?: "texte" | "texteSecondaire" | "primaire" | "primaireFonce" | "erreur" | "surPrimaire";
 };
 
 // Texte de l'application : seule source de police, taille et graisse.

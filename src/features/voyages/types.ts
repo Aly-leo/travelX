@@ -1,12 +1,17 @@
-export type Categorie = "Bus" | "Avion" | "Train";
+import type { ImageSourcePropType } from "react-native";
+
+export type BadgeCompagnie = "verifiee" | "premium";
 
 export type Depart = {
   id: string;
-  titre: string;
+  compagnie: string;
+  badge?: BadgeCompagnie;
+  photo: ImageSourcePropType;
   ville: string;
   destination: string;
-  categorie: Categorie;
   heure: string;
   prix: number;
+  classe: string;
+  placesRestantes: number;
   disponible: boolean;
 };

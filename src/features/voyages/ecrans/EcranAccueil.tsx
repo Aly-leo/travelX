@@ -1,57 +1,167 @@
-import { FlatList, View } from "react-native";
+import { useState } from "react";
+import { FlatList, Keyboard, Pressable, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { Ecran } from "@/composants/Ecran";
 import { Texte } from "@/composants/Texte";
 import { Carte } from "@/composants/Carte";
+import { Bouton } from "@/composants/Bouton";
 import { ChampSaisie } from "@/composants/ChampSaisie";
 import { useSalutation } from "@/hooks/useSalutation";
 import { useTheme } from "@/theme/useTheme";
 import { Filtres } from "../composants/Filtres";
 import { useDeparts } from "../hooks/useDeparts";
 
+const PRENOM = "Alyssa";
+
 // Écran 4. Accueil
 export function EcranAccueil() {
-  const { espacements } = useTheme();
+  const { palette, espacements, rayons } = useTheme();
   const salutation = useSalutation();
-  const { departsAffiches, villeDepart, setVilleDepart, destination, setDestination, date, setDate, categorie, setCategorie } =
-    useDeparts();
+  const [filtresOuverts, setFiltresOuverts] = useState(false);
+  const {
+    departsAffiches,
+    villeDepart,
+    setVilleDepart,
+    destination,
+    setDestination,
+    date,
+    setDate,
+    lancerRecherche,
+    permuter,
+    seulementDisponibles,
+    basculerDisponibles,
+  } = useDeparts();
+
+  const rechercher = () => {
+    Keyboard.dismiss();
+    lancerRecherche();
+  };
 
   return (
-    <Ecran>
+    <Ecran fond="fondEcran" bords={[]}>
       <FlatList
         data={departsAffiches}
         keyExtractor={(depart) => depart.id}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: espacements.m, paddingBottom: espacements.l }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ gap: espacements.s, paddingBottom: espacements.l }}
         ListHeaderComponent={
           <View style={{ gap: espacements.m, paddingBottom: espacements.s }}>
-            <Texte variante="titre" accessibilityRole="header">
-              {salutation} !
-            </Texte>
-            <Texte variante="sousTitre" couleur="texteSecondaire">
-              Prochains départs
-            </Texte>
-            <ChampSaisie
-              etiquette="Départ"
-              valeur={villeDepart}
-              onChangeText={setVilleDepart}
-              placeholder="Ville de départ"
-              autoCapitalize="words"
-            />
-            <ChampSaisie
-              etiquette="Destination"
-              valeur={destination}
-              onChangeText={setDestination}
-              placeholder="Ville d'arrivée"
-              autoCapitalize="words"
-            />
-            <ChampSaisie
-              etiquette="Date"
-              valeur={date}
-              onChangeText={setDate}
-              placeholder="jj/mm/aaaa"
-              keyboardType="numbers-and-punctuation"
-            />
-            <Filtres actif={categorie} onChoisir={setCategorie} />
+            <View
+              style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingTop: espacements.s }}
+            >
+              <View>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Texte variante="sousTitre" accessibilityRole="header">
+                    {salutation} {PRENOM}
+                  </Texte>
+                  <Ionicons name="hand-left" size={18} color={palette.primaire} />
+                </View>
+                <Texte variante="legende" couleur="texteSecondaire">
+                  {"Où voyagez-vous aujourd'hui ?"}
+                </Texte>
+              </View>
+              <View
+                accessibilityRole="image"
+                accessibilityLabel="Notifications"
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: rayons.pilule,
+                  backgroundColor: palette.teinte,
+                  alignItems: "center",
+                  justifyContent: "center",
+                }}
+              >
+                <Ionicons name="notifications-outline" size={20} color={palette.primaire} />
+              </View>
+            </View>
+
+            <View style={{ padding: espacements.m, gap: 12, borderRadius: rayons.moyen, backgroundColor: palette.fondCarte }}>
+              <View style={{ gap: espacements.s }}>
+                <ChampSaisie
+                  etiquette="Ville de départ"
+                  etiquetteMasquee
+                  valeur={villeDepart}
+                  onChangeText={setVilleDepart}
+                  placeholder="Ville de départ"
+                  autoCapitalize="words"
+                />
+                <ChampSaisie
+                  etiquette="Ville d'arrivée"
+                  etiquetteMasquee
+                  valeur={destination}
+                  onChangeText={setDestination}
+                  placeholder="Ville d'arrivée"
+                  autoCapitalize="words"
+                />
+                <Pressable
+                  onPress={permuter}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Permuter les villes"
+                  style={{
+                    position: "absolute",
+                    right: espacements.m,
+                    top: 38,
+                    width: 32,
+                    height: 32,
+                    borderRadius: rayons.pilule,
+                    backgroundColor: palette.teinte,
+                    alignItems: "center",
+                    justifyContent: "center",
+                    elevation: 3,
+                  }}
+                >
+                  <Ionicons name="swap-vertical" size={16} color={palette.primaire} />
+                </Pressable>
+              </View>
+              <ChampSaisie
+                etiquette="Date du trajet"
+                etiquetteMasquee
+                valeur={date}
+                onChangeText={setDate}
+                placeholder="Date du trajet"
+                keyboardType="numbers-and-punctuation"
+              />
+              <Bouton titre="Rechercher" icone="search" onPress={rechercher} />
+            </View>
+
+            <View style={{ paddingTop: espacements.xs, gap: espacements.s }}>
+              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.s }}>
+                  <Texte variante="sousTitreGras" accessibilityRole="header">
+                    Départs disponibles
+                  </Texte>
+                  <View
+                    style={{
+                      paddingHorizontal: espacements.s,
+                      paddingVertical: 2,
+                      borderRadius: rayons.pilule,
+                      backgroundColor: palette.teinte,
+                    }}
+                  >
+                    <Texte variante="legendeGras" couleur="primaireFonce">
+                      {departsAffiches.length}
+                    </Texte>
+                  </View>
+                </View>
+                <Pressable
+                  onPress={() => setFiltresOuverts((ouvert) => !ouvert)}
+                  hitSlop={12}
+                  accessibilityRole="button"
+                  accessibilityLabel="Filtrer"
+                  accessibilityState={{ expanded: filtresOuverts }}
+                  style={{ flexDirection: "row", alignItems: "center", gap: espacements.xs }}
+                >
+                  <Texte variante="legendeGras" couleur="primaireFonce">
+                    Filtrer
+                  </Texte>
+                  <Ionicons name="options-outline" size={14} color={palette.primaireFonce} />
+                </Pressable>
+              </View>
+              {filtresOuverts ? <Filtres actif={seulementDisponibles} onBasculer={basculerDisponibles} /> : null}
+            </View>
           </View>
         }
         ListEmptyComponent={
@@ -63,13 +173,20 @@ export function EcranAccueil() {
         }
         renderItem={({ item }) => (
           <Carte
-            horizontale
-            titre={item.titre}
-            sousTitre={`${item.categorie} · ${item.heure}`}
-            info={item.disponible ? "Places disponibles" : "Complet"}
-            actionDesactivee={!item.disponible}
+            image={item.photo}
+            surtitre={item.compagnie}
+            badge={item.badge === "verifiee" ? "checkmark-circle" : item.badge === "premium" ? "star" : undefined}
+            titre={`${item.ville} > ${item.destination}`}
             prix={item.prix}
+            mention={item.classe}
+            infos={[
+              { icone: "time-outline", texte: item.heure },
+              item.disponible
+                ? { icone: "people-outline", texte: `${item.placesRestantes} places restantes` }
+                : { icone: "people-outline", texte: "Complet", alerte: true },
+            ]}
             actionTitre="Réserver"
+            actionDesactivee={!item.disponible}
             onAction={() => undefined}
           />
         )}
