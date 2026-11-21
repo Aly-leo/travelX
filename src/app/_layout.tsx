@@ -28,6 +28,7 @@ export default function LayoutRacine() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }}>
         <Stack.Screen name="(auth)" />
         <Stack.Screen name="(onglets)" />
+        <Stack.Screen name="reservation/[id]" /> {/* Formulaire du parcours, par-dessus les onglets */}
       </Stack>
     </>
   );

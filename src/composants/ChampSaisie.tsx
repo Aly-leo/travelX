@@ -17,6 +17,12 @@ type Props = {
   autoCapitalize?: "none" | "sentences" | "words" | "characters";
   // Étiquette seulement pour l'accessibilité (le placeholder fait office de libellé visible).
   etiquetteMasquee?: boolean;
+  // Étiquette en gras et grande taille (formulaires de la maquette), au lieu de la légende grise.
+  etiquetteGrasse?: boolean;
+  // Texte d'aide sous le champ (affiché quand il n'y a pas d'erreur).
+  aide?: string;
+  // Appelé quand le champ perd le focus : un formulaire s'en sert pour valider à la sortie du champ.
+  onBlur?: () => void;
 };
 
 // Champ de saisie : états Repos, Focus, Erreur, Désactivé.
@@ -31,6 +37,9 @@ export function ChampSaisie({
   keyboardType,
   autoCapitalize = "none",
   etiquetteMasquee = false,
+  etiquetteGrasse = false,
+  aide,
+  onBlur,
 }: Props) {
   const { palette, espacements, rayons, typographie } = useTheme();
   const [focus, setFocus] = useState(false);
@@ -40,7 +49,7 @@ export function ChampSaisie({
   return (
     <View style={{ gap: espacements.xs }}>
       {etiquetteMasquee ? null : (
-        <Texte variante="legende" couleur="texteSecondaire">
+        <Texte variante={etiquetteGrasse ? "libelle" : "legende"} couleur={etiquetteGrasse ? "texte" : "texteSecondaire"}>
           {etiquette}
         </Texte>
       )}
@@ -55,7 +64,10 @@ export function ChampSaisie({
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
         onFocus={() => setFocus(true)}
-        onBlur={() => setFocus(false)}
+        onBlur={() => {
+          setFocus(false);
+          onBlur?.();
+        }}
         accessibilityLabel={etiquette}
         style={{
           minHeight: tailleTactileMin,
@@ -72,6 +84,10 @@ export function ChampSaisie({
       {erreur ? (
         <Texte variante="legende" couleur="erreur" accessibilityLiveRegion="polite">
           {erreur}
+        </Texte>
+      ) : aide ? (
+        <Texte variante="legende" couleur="texteSecondaire">
+          {aide}
         </Texte>
       ) : null}
     </View>
