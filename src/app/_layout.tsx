@@ -9,6 +9,7 @@ import { useTheme } from "@/theme/useTheme";
 // Garde l'écran de démarrage tant que les polices ne sont pas chargées.
 SplashScreen.preventAutoHideAsync();
 
+// Layout racine : la pile principale, qui contient les groupes (auth) et (onglets).
 export default function LayoutRacine() {
   const [policesChargees, erreurPolices] = useFonts(policesRoboto);
   const { palette } = useTheme();
@@ -24,7 +25,10 @@ export default function LayoutRacine() {
   return (
     <>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(onglets)" />
+      </Stack>
     </>
   );
 }
