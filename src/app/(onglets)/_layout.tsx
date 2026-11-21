@@ -1,12 +1,13 @@
-import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { EnTete } from "@/composants/EnTete";
+import { Tabs } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { policeSelonGraisse } from "@/theme/polices";
+import { tailleTactileMin, typographie } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 
 type NomIcone = keyof typeof Ionicons.glyphMap;
 
-// Barre d'onglets de la maquette : Accueil, Billets, Agences, Profil.
+// Les onglets de la maquette, dans l'ordre : le nom est celui du fichier (ou du dossier) de ce groupe.
 const onglets: { nom: string; titre: string; icone: NomIcone; iconeActive: NomIcone }[] = [
   { nom: "accueil", titre: "Accueil", icone: "home-outline", iconeActive: "home" },
   { nom: "billets", titre: "Billets", icone: "ticket-outline", iconeActive: "ticket" },
@@ -14,17 +15,25 @@ const onglets: { nom: string; titre: string; icone: NomIcone; iconeActive: NomIc
   { nom: "profil", titre: "Profil", icone: "person-circle-outline", iconeActive: "person-circle" },
 ];
 
-export default function LayoutOnglets() {
+// Layout du groupe (onglets) : la barre d'onglets de la maquette.
+export default function OngletsLayout() {
   const { palette } = useTheme();
+  const marges = useSafeAreaInsets(); // marges.bottom : hauteur de la barre de gestes du téléphone
 
   return (
     <Tabs
       screenOptions={{
-        header: ({ options }) => <EnTete sousTitre={options.title ?? ""} />,
+        headerShown: false, // L'en-tête TravelX est dessiné par chaque écran (EcranOnglet)
         tabBarActiveTintColor: palette.primaire,
         tabBarInactiveTintColor: palette.texteSecondaire,
-        tabBarStyle: { backgroundColor: palette.fondEcran, borderTopColor: palette.bordure, height: 64 },
-        tabBarLabelStyle: { fontFamily: policeSelonGraisse["400"], fontSize: 13 },
+        tabBarStyle: {
+          backgroundColor: palette.fondEcran,
+          borderTopColor: palette.bordure,
+          borderTopWidth: 1,
+          height: tailleTactileMin + 16 + marges.bottom, // 64 dans la maquette + zone de sécurité
+          paddingBottom: marges.bottom,
+        },
+        tabBarLabelStyle: { fontFamily: policeSelonGraisse["400"], fontSize: typographie.legende.taille },
         sceneStyle: { backgroundColor: palette.fondEcran },
       }}
     >
