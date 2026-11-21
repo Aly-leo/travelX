@@ -1,75 +1,75 @@
-import { useState } from "react";
-import { View } from "react-native";
+import { zodResolver } from "@hookform/resolvers/zod"; // Fait valider le formulaire par un schéma Zod
 import { useRouter } from "expo-router";
-import { Ecran } from "@/composants/Ecran";
-import { Texte } from "@/composants/Texte";
+import { useForm } from "react-hook-form"; // Gestion du formulaire
+import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
-import { ChampSaisie } from "@/composants/ChampSaisie";
+import { ChampFormulaire } from "@/composants/ChampFormulaire";
+import { Ecran } from "@/composants/Ecran";
 import { Lien } from "@/composants/Lien";
+import { Retour } from "@/composants/Retour";
+import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { BandeauInscription } from "../composants/BandeauInscription";
-import { Retour } from "@/composants/Retour";
+import { schemaInscription } from "../schemas";
 
-const LONGUEUR_MIN_MOT_DE_PASSE = 8;
-
-// Écran 3. Inscription
+// Écran 3. Inscription : bandeau, trois champs validés par le schéma, bouton en bas
 export function EcranInscription() {
   const router = useRouter();
   const { espacements } = useTheme();
-  const [nom, setNom] = useState("");
-  const [telephone, setTelephone] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
-
-  // Valeurs dérivées : calculées à chaque rendu, sans useEffect.
-  const motDePasseTropCourt = motDePasse.length >= 1 && motDePasse.length < LONGUEUR_MIN_MOT_DE_PASSE;
-  const formulaireValide = nom.trim() !== "" && telephone.trim() !== "" && motDePasse.length >= LONGUEUR_MIN_MOT_DE_PASSE;
+  const { control, handleSubmit } = useForm({
+    resolver: zodResolver(schemaInscription), // Validation par le schéma Zod
+    defaultValues: { nom: "", telephone: "", motDePasse: "" }, // Tous les champs vides au départ
+    mode: "onTouched", // Un champ est validé quand on le quitte, puis à chaque frappe
+  });
 
   return (
     <Ecran defilement>
-      <View style={{ gap: espacements.l }}>
-        <Retour />
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <View style={{ gap: espacements.l }}>
+          <Retour />
 
-        <View style={{ gap: espacements.xs }}>
-          <Texte variante="titre" accessibilityRole="header">
-            Créer un compte
-          </Texte>
-          <Texte variante="corps" couleur="texteSecondaire">
-            Rejoignez TravelX pour réserver vos trajets en quelques clics
-          </Texte>
+          <View style={{ gap: espacements.xs }}>
+            <Texte variante="titre" accessibilityRole="header">
+              Créer un compte
+            </Texte>
+            <Texte variante="corps" couleur="texteSecondaire">
+              Rejoignez TravelX pour réserver vos trajets en quelques clics
+            </Texte>
+          </View>
+
+          <BandeauInscription />
+
+          <View style={{ gap: espacements.m }}>
+            <ChampFormulaire
+              control={control}
+              nom="nom"
+              etiquette="Nom complet"
+              placeholder="Ex : Alyssa Bella"
+              autoCapitalize="words"
+            />
+            <ChampFormulaire
+              control={control}
+              nom="telephone"
+              etiquette="Numéro de téléphone"
+              placeholder="6XX XX XX XX"
+              keyboardType="phone-pad"
+            />
+            <ChampFormulaire
+              control={control}
+              nom="motDePasse"
+              etiquette="Mot de passe"
+              placeholder="8 caractères minimum"
+              secureTextEntry
+            />
+          </View>
+
+          <View style={{ gap: espacements.s }}>
+            {/* handleSubmit valide d'abord ; les onglets remplacent le groupe (auth) : Retour ne ramène pas ici */}
+            <Bouton titre="Créer mon compte" onPress={handleSubmit(() => router.replace("/accueil"))} />
+            <Lien introduction="Déjà un compte ?" titre="Se connecter" souligne onPress={() => router.replace("/connexion")} />
+          </View>
         </View>
-
-        <BandeauInscription />
-
-        <View style={{ gap: espacements.m }}>
-          <ChampSaisie
-            etiquette="Nom complet"
-            valeur={nom}
-            onChangeText={setNom}
-            placeholder="Ex : Alyssa Bella"
-            autoCapitalize="words"
-          />
-          <ChampSaisie
-            etiquette="Numéro de téléphone"
-            valeur={telephone}
-            onChangeText={setTelephone}
-            placeholder="6XX XX XX XX"
-            keyboardType="phone-pad"
-          />
-          <ChampSaisie
-            etiquette="Mot de passe"
-            valeur={motDePasse}
-            onChangeText={setMotDePasse}
-            placeholder="8 caractères minimum"
-            secureTextEntry
-            erreur={motDePasseTropCourt ? "Le mot de passe doit contenir au moins 8 caractères" : undefined}
-          />
-        </View>
-
-        <View style={{ gap: espacements.s }}>
-          <Bouton titre="Créer mon compte" desactive={!formulaireValide} onPress={() => router.replace("/accueil")} />
-          <Lien introduction="Déjà un compte ?" titre="Se connecter" souligne onPress={() => router.replace("/connexion")} />
-        </View>
-      </View>
+      </KeyboardAvoidingView>
     </Ecran>
   );
 }
