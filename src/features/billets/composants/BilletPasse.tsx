@@ -21,7 +21,7 @@ export function BilletPasse({ billet, onPress, onReserver }: Props) {
     <Pressable
       onPress={onPress}
       disabled={!onPress}
-      accessibilityRole="button"
+      accessible={false}
       accessibilityLabel={`${billet.depart} vers ${billet.arrivee}, ${billet.date}`}
       style={({ pressed }) => ({
         padding: espacements.m,

@@ -117,9 +117,10 @@ export function Carte({
   if (!onPress) return carte;
 
   return (
+    // Pas de rôle « bouton » ici : la carte contient déjà un bouton, et deux boutons imbriqués posent problème sur le web
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessible={false}
       accessibilityLabel={`${surtitre}, ${titre}, ${formaterPrix(prix)}`}
       style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
     >
