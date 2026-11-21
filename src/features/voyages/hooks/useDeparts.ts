@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { departs } from "../donnees";
+import { listerDeparts } from "../depot";
 
 // Minuscules et sans accents, pour une recherche tolérante (« yaounde » trouve « Yaoundé »).
 function normaliser(texte: string): string {
@@ -18,7 +18,7 @@ export function useDeparts() {
   const departsAffiches = useMemo(() => {
     const depart = normaliser(recherche.depart);
     const arrivee = normaliser(recherche.arrivee);
-    return departs.filter(
+    return listerDeparts().filter(
       (d) =>
         (!seulementDisponibles || d.disponible) &&
         normaliser(d.ville).includes(depart) &&

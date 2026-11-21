@@ -7,11 +7,12 @@ import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { ChoixTheme, type ModeTheme } from "../composants/ChoixTheme";
 import { LigneProfil } from "../composants/LigneProfil";
-import { utilisateur } from "../donnees";
+import { useUtilisateur } from "../hooks/useUtilisateur";
 
 // Écran 8. Profil : carte de l'utilisateur, réglages, déconnexion
 export function EcranProfil() {
   const router = useRouter();
+  const utilisateur = useUtilisateur();
   const { palette, espacements, rayons } = useTheme();
   const [modeTheme, setModeTheme] = useState<ModeTheme>("systeme");
   const [notifications, setNotifications] = useState(true);
