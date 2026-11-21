@@ -9,9 +9,11 @@ export type Depart = {
   photo: ImageSourcePropType;
   ville: string;
   destination: string;
+  jour: string;
   heure: string;
   prix: number;
   classe: string;
   placesRestantes: number;
+  placesOccupees: readonly number[];
   disponible: boolean;
 };

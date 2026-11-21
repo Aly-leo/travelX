@@ -1,4 +1,4 @@
-import { Image, View, type ImageSourcePropType } from "react-native";
+import { Image, Pressable, View, type ImageSourcePropType } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
@@ -25,6 +25,8 @@ type Props = {
   actionTitre: string;
   onAction: () => void;
   actionDesactivee?: boolean;
+  // Facultatif : rend toute la carte touchable (la carte ouvre le Détail).
+  onPress?: () => void;
 };
 
 // Carte horizontale de la maquette : photo, surtitre (+ badge), titre, prix et mention,
@@ -40,10 +42,11 @@ export function Carte({
   actionTitre,
   onAction,
   actionDesactivee = false,
+  onPress,
 }: Props) {
   const { palette, espacements, rayons } = useTheme();
 
-  return (
+  const carte = (
     <View
       style={{
         padding: 12,
@@ -109,5 +112,18 @@ export function Carte({
         <Bouton titre={actionTitre} onPress={onAction} desactive={actionDesactivee} taille="petite" />
       </View>
     </View>
+  );
+
+  if (!onPress) return carte;
+
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={`${surtitre}, ${titre}, ${formaterPrix(prix)}`}
+      style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}
+    >
+      {carte}
+    </Pressable>
   );
 }
