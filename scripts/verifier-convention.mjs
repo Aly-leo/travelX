@@ -48,6 +48,10 @@ for (const fichier of fichiers) {
     if (!estTokens && !estTexte && /fontWeight/.test(ligne)) erreurs.push(`${place} — fontWeight hors Texte/tokens.ts`);
   });
 
+  // Séparation données / interface : seul depot.ts importe donnees.ts
+  if (!chemin.endsWith("/depot.ts") && /from\s+["'](\.{1,2}\/)+donnees["']/.test(contenu))
+    erreurs.push(`${chemin} — importe donnees.ts : seul depot.ts le peut`);
+
   // Imports entre fonctionnalités
   const m = chemin.match(/^src\/features\/([^/]+)\//);
   if (m) {
