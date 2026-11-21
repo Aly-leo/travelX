@@ -9,3 +9,11 @@ export const schemaInscription = z.object({
 });
 
 export type ValeursInscription = z.infer<typeof schemaInscription>; // Type déduit du schéma, jamais écrit à la main
+
+// Schéma de l'écran 2. Connexion : le numéro (même règle que l'inscription) et un mot de passe d'au moins 8 caractères
+export const schemaConnexion = z.object({
+  telephone: champTelephone, // Règle partagée, écrite une seule fois dans src/utils/validation.ts
+  motDePasse: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères"),
+});
+
+export type ValeursConnexion = z.infer<typeof schemaConnexion>;

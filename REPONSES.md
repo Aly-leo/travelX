@@ -9,3 +9,8 @@ Le `useEffect` est nécessaire car la salutation dépend du temps : il faut dém
 
 **« Visibilité de l'état du système »** : lorsqu'un départ n'est plus disponible, la carte affiche « Complet » dans la zone d'information, donc l'utilisateur voit tout de suite l'état du départ sans avoir à essayer de réserver.
 On peut aussi citer la **« Prévention des erreurs »** : le bouton d'action est désactivé sur un départ complet, il est donc impossible de tenter une réservation impossible.
+
+## TP 4 — Exercice 1 : Connexion avec React Hook Form et Zod
+
+Avec la validation Zod, l'utilisateur voit tout de suite, sous le bon champ, ce qui ne va pas et comment le corriger (« Le numéro doit contenir 9 chiffres »), au lieu d'un bouton grisé silencieux qui ne dit pas pourquoi on ne peut pas continuer.
+Il peut toujours toucher « Se connecter » (le bouton n'est plus désactivé), et la règle du numéro, réutilisée depuis `champTelephone`, donne les mêmes messages sur la Connexion, l'Inscription et le Paiement.
