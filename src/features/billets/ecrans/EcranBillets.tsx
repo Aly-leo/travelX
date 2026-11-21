@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { EcranOnglet } from "@/composants/EcranOnglet";
 import { Texte } from "@/composants/Texte";
@@ -10,8 +11,12 @@ import type { StatutBillet } from "../types";
 
 // Écran 9. Billets : « À venir » (billet avec QR code) et « Passés » (historique)
 export function EcranBillets() {
+  const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const { statut, setStatut, billets, nombreAVenir, nombrePasses } = useBillets();
+
+  // Toucher un billet ouvre son détail : on ne transmet que l'identifiant
+  const ouvrirDetail = (id: string) => router.push({ pathname: "/billets/[id]", params: { id } });
 
   const onglets: { statut: StatutBillet; titre: string; nombre: number }[] = [
     { statut: "avenir", titre: "À venir", nombre: nombreAVenir },
@@ -104,9 +109,9 @@ export function EcranBillets() {
 
         {billets.map((billet) =>
           statut === "avenir" ? (
-            <BilletAVenir key={billet.id} billet={billet} />
+            <BilletAVenir key={billet.id} billet={billet} onDetail={() => ouvrirDetail(billet.id)} />
           ) : (
-            <BilletPasse key={billet.id} billet={billet} />
+            <BilletPasse key={billet.id} billet={billet} onPress={() => ouvrirDetail(billet.id)} />
           ),
         )}
       </View>
