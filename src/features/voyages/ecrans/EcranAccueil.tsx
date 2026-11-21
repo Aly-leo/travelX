@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FlatList, Keyboard, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Ecran } from "@/composants/Ecran";
+import { EcranOnglet } from "@/composants/EcranOnglet";
 import { Texte } from "@/composants/Texte";
 import { Carte } from "@/composants/Carte";
 import { Bouton } from "@/composants/Bouton";
@@ -38,7 +38,7 @@ export function EcranAccueil() {
   };
 
   return (
-    <Ecran fond="fondEcran" bords={[]}>
+    <EcranOnglet sousTitre="Accueil">
       <FlatList
         data={departsAffiches}
         keyExtractor={(depart) => depart.id}
@@ -191,6 +191,6 @@ export function EcranAccueil() {
           />
         )}
       />
-    </Ecran>
+    </EcranOnglet>
   );
 }
