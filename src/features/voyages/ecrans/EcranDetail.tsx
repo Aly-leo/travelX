@@ -37,7 +37,7 @@ export function EcranDetail() {
   return (
     <EcranOnglet sousTitre="Accueil" defilement>
       <View style={{ gap: espacements.m, paddingBottom: espacements.l }}>
-        <Retour couleur="primaire" />
+        <Retour couleur="primaire" repli="/accueil" />
         <View>
           <Texte variante="titre" accessibilityRole="header">{`${depart.ville} > ${depart.destination}`}</Texte>
           <Texte variante="legende" couleur="texteSecondaire">
