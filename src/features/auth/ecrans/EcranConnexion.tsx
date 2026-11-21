@@ -8,7 +8,7 @@ import { Bouton } from "@/composants/Bouton";
 import { ChampSaisie } from "@/composants/ChampSaisie";
 import { Lien } from "@/composants/Lien";
 import { useTheme } from "@/theme/useTheme";
-import { LienRetour } from "../composants/LienRetour";
+import { Retour } from "@/composants/Retour";
 import { useClavierVisible } from "../hooks/useClavierVisible";
 
 // Écran 2. Connexion
@@ -25,7 +25,7 @@ export function EcranConnexion() {
     <Ecran defilement>
       <View style={{ flex: 1, justifyContent: "space-between", gap: espacements.l }}>
         <View>
-          <LienRetour variante="sousTitre" couleur="primaire" />
+          <Retour variante="sousTitre" couleur="primaire" />
 
           <View
             style={{

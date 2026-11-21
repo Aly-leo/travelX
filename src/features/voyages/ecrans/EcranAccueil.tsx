@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FlatList, Keyboard, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { EcranOnglet } from "@/composants/EcranOnglet";
 import { Texte } from "@/composants/Texte";
 import { Carte } from "@/composants/Carte";
@@ -15,6 +16,7 @@ const PRENOM = "Alyssa";
 
 // Écran 4. Accueil
 export function EcranAccueil() {
+  const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const salutation = useSalutation();
   const [filtresOuverts, setFiltresOuverts] = useState(false);
@@ -31,6 +33,9 @@ export function EcranAccueil() {
     seulementDisponibles,
     basculerDisponibles,
   } = useDeparts();
+
+  // Toucher la carte ou « Réserver » ouvre le Détail : on ne transmet que l'identifiant, le Détail retrouve le reste
+  const ouvrirDetail = (id: string) => router.push({ pathname: "/accueil/[id]", params: { id } });
 
   const rechercher = () => {
     Keyboard.dismiss();
@@ -187,7 +192,8 @@ export function EcranAccueil() {
             ]}
             actionTitre="Réserver"
             actionDesactivee={!item.disponible}
-            onAction={() => undefined}
+            onPress={() => ouvrirDetail(item.id)}
+            onAction={() => ouvrirDetail(item.id)}
           />
         )}
       />

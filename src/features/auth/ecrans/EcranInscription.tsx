@@ -8,7 +8,7 @@ import { ChampSaisie } from "@/composants/ChampSaisie";
 import { Lien } from "@/composants/Lien";
 import { useTheme } from "@/theme/useTheme";
 import { BandeauInscription } from "../composants/BandeauInscription";
-import { LienRetour } from "../composants/LienRetour";
+import { Retour } from "@/composants/Retour";
 
 const LONGUEUR_MIN_MOT_DE_PASSE = 8;
 
@@ -27,7 +27,7 @@ export function EcranInscription() {
   return (
     <Ecran defilement>
       <View style={{ gap: espacements.l }}>
-        <LienRetour />
+        <Retour />
 
         <View style={{ gap: espacements.xs }}>
           <Texte variante="titre" accessibilityRole="header">

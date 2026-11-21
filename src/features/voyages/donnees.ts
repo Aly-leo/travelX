@@ -4,10 +4,15 @@ const photoMvan = require("../../../assets/images/maquette/compagnie-mvan.jpg");
 const photoFinexs = require("../../../assets/images/maquette/compagnie-finexs.jpg");
 const photoGeneral = require("../../../assets/images/maquette/compagnie-general.jpg");
 
+// Les 24 places du bus : un départ complet les a toutes occupées.
+const TOUTES_LES_PLACES = Array.from({ length: 24 }, (_, i) => i + 1);
+
 // d1, d2 et d4 reprennent les trois cartes de la maquette ; d3 reste complet (exercice 3).
 export const departs: Depart[] = [
   {
     id: "d1",
+    jour: "Mardi 12 novembre",
+    placesOccupees: [1, 2, 4, 5, 9, 10, 12, 14, 17, 18, 21, 24],
     compagnie: "Mvan Voyages",
     badge: "verifiee",
     photo: photoMvan,
@@ -21,6 +26,8 @@ export const departs: Depart[] = [
   },
   {
     id: "d2",
+    jour: "Mardi 12 novembre",
+    placesOccupees: [1, 2, 3, 5, 6, 9, 10, 11, 13, 14, 17, 18, 19, 21, 22, 23],
     compagnie: "Finexs Voyages",
     badge: "premium",
     photo: photoFinexs,
@@ -34,6 +41,8 @@ export const departs: Depart[] = [
   },
   {
     id: "d4",
+    jour: "Mardi 12 novembre",
+    placesOccupees: [2, 5, 9, 10, 14, 17, 18, 21, 22],
     compagnie: "General Express",
     photo: photoGeneral,
     ville: "Yaoundé",
@@ -46,6 +55,8 @@ export const departs: Depart[] = [
   },
   {
     id: "d3",
+    jour: "Mardi 12 novembre",
+    placesOccupees: TOUTES_LES_PLACES,
     compagnie: "General Express",
     photo: photoGeneral,
     ville: "Yaoundé",
@@ -58,6 +69,8 @@ export const departs: Depart[] = [
   },
   {
     id: "d5",
+    jour: "Mardi 12 novembre",
+    placesOccupees: [1, 2, 9, 10],
     compagnie: "Mvan Voyages",
     badge: "verifiee",
     photo: photoMvan,
@@ -71,6 +84,8 @@ export const departs: Depart[] = [
   },
   {
     id: "d6",
+    jour: "Mardi 12 novembre",
+    placesOccupees: [1, 2, 4, 5, 6, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24],
     compagnie: "Finexs Voyages",
     badge: "premium",
     photo: photoFinexs,
