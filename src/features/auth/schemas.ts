@@ -17,3 +17,10 @@ export const schemaConnexion = z.object({
 });
 
 export type ValeursConnexion = z.infer<typeof schemaConnexion>;
+
+// Schéma de l'écran 12. Mot de passe oublié : le numéro qui recevra le code de réinitialisation par SMS
+export const schemaRecuperation = z.object({
+  telephone: champTelephone, // Même règle partagée que la connexion et l'inscription
+});
+
+export type ValeursRecuperation = z.infer<typeof schemaRecuperation>;

@@ -46,8 +46,15 @@ export function EcranPaiement() {
   const operateurChoisi = useWatch({ control, name: "operateur" }); // Suit le choix de l'opérateur
   const operateur = OPERATEURS.find((o) => o.code === operateurChoisi); // L'opérateur choisi, pour l'étiquette du champ
 
-  // Données valides : on ferme le parcours et on affiche l'onglet Billets ; le vrai paiement arrive à la séance 8
-  const payer = handleSubmit(() => router.dismissTo("/billets"));
+  // Données valides : on ferme le parcours d'achat (Détail, Formulaire, Paiement) puis on ouvre la Confirmation ;
+  // le vrai paiement arrive à la séance 8
+  const payer = handleSubmit((valeurs) => {
+    router.dismissAll();
+    router.push({
+      pathname: "/confirmation/[id]",
+      params: { id: depart?.id ?? "", place: String(numeroPlace), operateur: valeurs.operateur },
+    });
+  });
 
   if (!depart || !Number.isInteger(numeroPlace)) {
     return (
