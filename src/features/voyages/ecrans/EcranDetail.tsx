@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
 import { EcranOnglet } from "@/composants/EcranOnglet";
@@ -14,6 +14,7 @@ import { useDepart } from "../hooks/useDepart";
 export function EcranDetail() {
   const { id } = useLocalSearchParams<{ id: string }>(); // Pour l'adresse /accueil/d1, id vaut "d1"
   const depart = useDepart(id);
+  const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const [place, setPlace] = useState<number | null>(null); // Tous les hooks sont appelés avant le premier return
 
@@ -93,8 +94,12 @@ export function EcranDetail() {
           <Texte variante="sousTitreGras">{formaterPrix(depart.prix)}</Texte>
         </View>
 
-        {/* Le Formulaire (écran 6) sera relié à l'étape 8 */}
-        <Bouton titre="Continuer vers le paiement" desactive={place === null} onPress={() => undefined} />
+        {/* Seuls l'identifiant du départ et la place choisie voyagent dans l'adresse : le prix est retrouvé dans les données */}
+        <Bouton
+          titre="Continuer vers le paiement"
+          desactive={place === null}
+          onPress={() => router.push({ pathname: "/reservation/[id]", params: { id: depart.id, place: String(place) } })}
+        />
       </View>
     </EcranOnglet>
   );
