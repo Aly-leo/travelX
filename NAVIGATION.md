@@ -44,6 +44,7 @@ Seul l'identifiant (et la place choisie) voyage dans l'adresse : le prix est tou
 
 - Inscription : `src/features/auth/schemas.ts` (`schemaInscription`).
 - Formulaire du voyageur : `src/features/voyages/schemas.ts` (`schemaVoyageur`), champ en état Erreur de la maquette : « Saisissez le nom du voyageur ».
+- Mot de passe oublié : `schemaRecuperation` (numéro de téléphone).
 - Paiement : `schemaPaiement` (même règle de téléphone que l'inscription, `src/utils/validation.ts`).
 - Connexion (exercice 1) : `schemaConnexion`.
 
