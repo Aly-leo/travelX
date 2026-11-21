@@ -1,25 +1,28 @@
-import { useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod"; // Fait valider le formulaire par un schéma Zod
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { useForm } from "react-hook-form"; // Gestion du formulaire
 import { Ecran } from "@/composants/Ecran";
 import { Texte } from "@/composants/Texte";
 import { Bouton } from "@/composants/Bouton";
-import { ChampSaisie } from "@/composants/ChampSaisie";
+import { ChampFormulaire } from "@/composants/ChampFormulaire";
 import { Lien } from "@/composants/Lien";
 import { useTheme } from "@/theme/useTheme";
 import { Retour } from "@/composants/Retour";
 import { useClavierVisible } from "../hooks/useClavierVisible";
+import { schemaConnexion } from "../schemas";
 
 // Écran 2. Connexion
 export function EcranConnexion() {
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const clavierVisible = useClavierVisible();
-  const [telephone, setTelephone] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
-
-  const formulaireVide = telephone.trim() === "" || motDePasse === "";
+  const { control, handleSubmit } = useForm({
+    resolver: zodResolver(schemaConnexion), // Validation par le schéma Zod
+    defaultValues: { telephone: "", motDePasse: "" }, // Champs vides au départ
+    mode: "onTouched", // Un champ est validé quand on le quitte, puis à chaque frappe
+  });
 
   return (
     <Ecran defilement>
@@ -63,18 +66,18 @@ export function EcranConnexion() {
           </View>
 
           <View style={{ gap: espacements.m }}>
-            <ChampSaisie
+            <ChampFormulaire
+              control={control}
+              nom="telephone"
               etiquette="Numéro de téléphone"
-              valeur={telephone}
-              onChangeText={setTelephone}
               placeholder="6XX XX XX XX"
               keyboardType="phone-pad"
             />
             <View>
-              <ChampSaisie
+              <ChampFormulaire
+                control={control}
+                nom="motDePasse"
                 etiquette="Mot de passe"
-                valeur={motDePasse}
-                onChangeText={setMotDePasse}
                 placeholder="Votre mot de passe"
                 secureTextEntry
               />
@@ -111,12 +114,12 @@ export function EcranConnexion() {
           </View>
 
           <View style={{ paddingTop: espacements.m }}>
+            {/* handleSubmit valide d'abord : le bouton n'est plus désactivé, il explique ce qui ne va pas */}
             <Bouton
               titre="Se connecter"
               icone="arrow-forward"
               iconeApres
-              desactive={formulaireVide}
-              onPress={() => router.replace("/accueil")}
+              onPress={handleSubmit(() => router.replace("/accueil"))}
             />
           </View>
         </View>
