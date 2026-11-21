@@ -40,8 +40,8 @@ export function EcranReservation() {
     );
   }
 
-  // Appelée seulement si les trois champs respectent le schéma ; le Paiement est relié à l'étape 10
-  const continuer = () => router.back();
+  // Appelée seulement si les trois champs respectent le schéma : on ouvre le Paiement du même départ
+  const continuer = () => router.push({ pathname: "/paiement/[id]", params: { id: depart.id, place: String(numeroPlace) } });
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.fondEcran }}>
