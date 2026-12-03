@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query"; // Requête paginée : les pages s'ajoutent les unes aux autres
 import { useState } from "react"; // État local
+import { useValeurDifferee } from "@/hooks/useValeurDifferee"; // Attend 400 ms sans frappe avant d'envoyer la requête
 import { listerDeparts, TAILLE_PAGE } from "../depot"; // Accès aux données
 
 // Hook de l'écran 4. Accueil : il garde la saisie, la recherche validée et le filtre, et charge les départs page par page
@@ -9,7 +10,9 @@ export function useDeparts(agence?: string) {
   const [villeDepart, setVilleDepart] = useState(""); // Texte tapé dans « Ville de départ »
   const [destination, setDestination] = useState(""); // Texte tapé dans « Ville d'arrivée »
   const [date, setDate] = useState(""); // Texte tapé dans « Date du trajet » (pas encore utilisé par la recherche)
-  const [recherche, setRecherche] = useState({ ville: "", destination: "" }); // Recherche validée par le bouton « Rechercher »
+  // La recherche suit la saisie, mais seulement quand l'utilisateur s'arrête de taper pendant 400 ms : « Douala » tapé d'un trait
+  // envoie une seule requête au lieu de six (une par lettre)
+  const recherche = { ville: useValeurDifferee(villeDepart, 400), destination: useValeurDifferee(destination, 400) };
   const [seulementDisponibles, setSeulementDisponibles] = useState(false); // Filtre « Places disponibles uniquement »
 
   const requete = useInfiniteQuery({
@@ -21,7 +24,6 @@ export function useDeparts(agence?: string) {
     placeholderData: keepPreviousData, // Pendant une nouvelle recherche, l'ancienne liste reste affichée au lieu d'un écran vide
   });
 
-  const lancerRecherche = () => setRecherche({ ville: villeDepart, destination }); // Valide la saisie : la requête repart avec les nouveaux critères
   const permuter = () => {
     // Bouton d'échange des deux villes
     setVilleDepart(destination);
@@ -49,7 +51,6 @@ export function useDeparts(agence?: string) {
     setDestination,
     date,
     setDate,
-    lancerRecherche,
     permuter,
     seulementDisponibles,
     basculerDisponibles,
