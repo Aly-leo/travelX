@@ -10,7 +10,8 @@ import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { heureMoinsMinutes } from "@/utils/formaterHeure";
 import { formaterPrix } from "@/utils/formaterPrix";
-import { positionPlace } from "../composants/GrilleSieges";
+import { positionPlace } from "@/utils/positionPlace";
+
 import { useDepart } from "../hooks/useDepart";
 
 const NOMS_OPERATEURS: Record<string, string> = { mtn: "MTN MoMo", orange: "Orange Money" };

@@ -13,7 +13,8 @@ import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { SelecteurBagages } from "../composants/SelecteurBagages";
 import { useDepart } from "../hooks/useDepart";
-import { BAGAGES_MAX, schemaVoyageur } from "../schemas";
+import { useVoyageurEnCours } from "../stores/voyageurEnCours"; // Informations transmises au Paiement
+import { BAGAGES_MAX, schemaVoyageur, type ValeursVoyageur } from "../schemas";
 
 // Écran 6. Formulaire : informations du voyageur, étape 2 sur 3 du parcours (Détail, Formulaire, Paiement)
 export function EcranReservation() {
@@ -43,8 +44,12 @@ export function EcranReservation() {
     );
   }
 
-  // Appelée seulement si les trois champs respectent le schéma : on ouvre le Paiement du même départ
-  const continuer = () => router.push({ pathname: "/paiement/[id]", params: { id: depart.id, place: String(numeroPlace) } });
+  // Appelée seulement si les trois champs respectent le schéma : on garde les informations pour le Paiement
+  // (dans un magasin, pas dans l'adresse), puis on ouvre le Paiement du même départ
+  const continuer = (valeurs: ValeursVoyageur) => {
+    useVoyageurEnCours.setState({ voyageur: { nom: valeurs.nom, telephone: valeurs.telephone, bagages: valeurs.bagages } });
+    router.push({ pathname: "/paiement/[id]", params: { id: depart.id, place: String(numeroPlace) } });
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.fondEcran }}>
