@@ -7,12 +7,27 @@ import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { ChoixTheme, type ModeTheme } from "../composants/ChoixTheme";
 import { LigneProfil } from "../composants/LigneProfil";
-import { useUtilisateur } from "../hooks/useUtilisateur";
+import { formaterTelephone } from "@/utils/formaterTelephone"; // "677123456" devient "+237 677 12 34 56"
+import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
+import { useDeconnexion, useProfil } from "../hooks/useProfil"; // Profil lu sur le serveur et déconnexion
 
 // Écran 8. Profil : carte de l'utilisateur, réglages, déconnexion
 export function EcranProfil() {
   const router = useRouter();
-  const utilisateur = useUtilisateur();
+  const { profil, erreur } = useProfil(); // Profil de l'utilisateur connecté, ou null pendant le chargement
+  const deconnexion = useDeconnexion(); // mutate pour se déconnecter
+  const utilisateur = {
+    // Valeurs affichées : vides tant que le profil n'est pas chargé
+    initiales: profil?.initiales ?? "",
+    nom: profil?.nom ?? "",
+    telephone: profil ? formaterTelephone(profil.telephone) : "",
+    statut: profil?.statut ?? "",
+    trajets: profil?.trajets ?? 0,
+    agences: profil?.agences ?? 0,
+    avis: 0,
+    reservationsActives: profil?.trajets ?? 0,
+    version: profil?.version ?? "",
+  };
   const { palette, espacements, rayons } = useTheme();
   const [modeTheme, setModeTheme] = useState<ModeTheme>("systeme");
   const [notifications, setNotifications] = useState(true);
@@ -205,8 +220,14 @@ export function EcranProfil() {
           />
         </View>
 
+        {erreur || deconnexion.error ? (
+          <Texte variante="legende" couleur="erreur" style={{ textAlign: "center" }} accessibilityRole="alert">
+            {messageErreur(erreur ?? deconnexion.error)}
+          </Texte>
+        ) : null}
+
         <Pressable
-          onPress={() => router.replace("/")}
+          onPress={() => deconnexion.mutate()} // Session fermée : le layout racine affiche l'écran Bienvenue
           accessibilityRole="button"
           accessibilityLabel="Déconnexion"
           style={({ pressed }) => ({
