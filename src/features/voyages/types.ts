@@ -13,7 +13,19 @@ export type Depart = {
   heure: string;
   prix: number;
   classe: string;
+  gareDepart: string;
+  gareArrivee: string;
+  duree: string;
   placesRestantes: number;
   placesOccupees: readonly number[];
   disponible: boolean;
 };
+
+// Ce que le Formulaire (écran 6) saisit et que le Paiement (écran 7) enregistre avec la réservation.
+export type Voyageur = {
+  nom: string;
+  telephone: string;
+  bagages: number;
+};
+
+export type Operateur = "mtn" | "orange";

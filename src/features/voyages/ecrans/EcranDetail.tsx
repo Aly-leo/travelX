@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
 import { EcranOnglet } from "@/composants/EcranOnglet";
+import { EtatRequeteEcran } from "@/composants/EtatRequete";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
@@ -13,10 +14,12 @@ import { useDepart } from "../hooks/useDepart";
 // Écran 5. Détail : choix de la place dans le bus du départ dont l'identifiant est dans l'adresse
 export function EcranDetail() {
   const { id } = useLocalSearchParams<{ id: string }>(); // Pour l'adresse /accueil/d1, id vaut "d1"
-  const depart = useDepart(id);
+  const { depart, chargement, erreur, recharger } = useDepart(id);
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const [place, setPlace] = useState<number | null>(null); // Tous les hooks sont appelés avant le premier return
+
+  if (chargement || erreur) return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} />;
 
   if (!depart) {
     // Identifiant inconnu, par exemple dans un lien profond mal écrit : on explique et on propose de revenir

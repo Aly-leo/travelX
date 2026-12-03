@@ -7,6 +7,7 @@ import { Bouton } from "@/composants/Bouton";
 import { ChampFormulaire } from "@/composants/ChampFormulaire";
 import { Ecran } from "@/composants/Ecran";
 import { EnTeteParcours } from "@/composants/EnTeteParcours";
+import { EtatRequeteEcran } from "@/composants/EtatRequete";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
@@ -17,7 +18,7 @@ import { BAGAGES_MAX, schemaVoyageur } from "../schemas";
 // Écran 6. Formulaire : informations du voyageur, étape 2 sur 3 du parcours (Détail, Formulaire, Paiement)
 export function EcranReservation() {
   const { id, place } = useLocalSearchParams<{ id: string; place: string }>(); // /reservation/d1?place=7
-  const depart = useDepart(id);
+  const { depart, chargement, erreur, recharger } = useDepart(id);
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const { control, handleSubmit } = useForm({
@@ -29,6 +30,8 @@ export function EcranReservation() {
 
   const numeroPlace = Number(place);
   const placeValide = Number.isInteger(numeroPlace) && depart !== undefined && !depart.placesOccupees.includes(numeroPlace);
+
+  if (chargement || erreur) return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} />;
 
   if (!depart || !placeValide) {
     // Adresse incomplète ou place déjà prise : on explique et on propose de revenir
