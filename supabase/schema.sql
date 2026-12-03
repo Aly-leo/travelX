@@ -98,6 +98,10 @@ create trigger avant_reservation
   before insert on public.reservations
   for each row execute procedure public.completer_reservation();
 
+-- 5 bis. Les fonctions des triggers ne servent qu'aux triggers : on retire le droit de les appeler par l'API (/rest/v1/rpc/...)
+revoke execute on function public.creer_profil() from public, anon, authenticated;
+revoke execute on function public.completer_reservation() from public, anon, authenticated;
+
 -- 6. Sécurité au niveau des lignes (RLS) : sans politique, aucune ligne n'est accessible
 alter table public.profils enable row level security;
 alter table public.departs enable row level security;

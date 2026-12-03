@@ -2,7 +2,14 @@
 
 Le code de la séance 5 est prêt. Il reste trois choses qui demandent **tes** comptes, donc que je n'ai pas pu faire à ta place : le projet Supabase, le fichier `.env.local` et le development build Expo.
 
-## 1. Créer le projet Supabase (étape 1 du TP)
+## État actuel (fait avec le connecteur Supabase)
+
+- Projet `travelx` créé (région eu-west-3, plan gratuit) : `https://pjflpgwgblaisixtfusi.supabase.co`.
+- `supabase/schema.sql` appliqué (tables, triggers, RLS, GRANT, 8 départs) et testé dans une transaction annulée : profil créé automatiquement, montant et statut imposés par la base, double réservation et départ complet refusés, un client ne voit pas les réservations des autres.
+- `.env.local` rempli avec l'URL et la clé publique (ignoré par Git).
+- **Reste à faire par toi : désactiver « Confirm email »** (Authentication → Sign In / Providers → Email → décocher « Confirm email » → Save). Le connecteur ne peut pas modifier ce réglage. Tant qu'il est actif, l'inscription ne crée pas de session et l'application reste sur l'écran d'inscription.
+
+## 1. Créer le projet Supabase (étape 1 du TP) — déjà fait, à refaire seulement sur un autre compte
 
 1. Sur supabase.com, connecte-toi avec GitHub, puis « New project » : nomme-le `travelx`, choisis un mot de passe de base de données solide (garde-le dans ton gestionnaire de mots de passe, il ne va ni dans le code ni dans Git) et la région la plus proche.
 2. **SQL Editor → New query** : colle tout le contenu de `supabase/schema.sql` et clique **Run**. Attendu : « Success. No rows returned ».
