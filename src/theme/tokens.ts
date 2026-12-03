@@ -56,3 +56,6 @@ export const tailleTactileMin = 48; // dp
 // Image avec texte par-dessus (bandeau de l'Inscription) : dégradé sombre et texte blanc.
 export const degradeImage = ["rgba(0,0,0,0)", "rgba(0,0,0,0.2)", "rgba(0,0,0,0.6)"] as const;
 export const texteSurImage = "#FFFFFF";
+
+// Voile sombre derrière une fenêtre modale (pop-up) : il laisse deviner l'écran dessous.
+export const voileFenetre = "rgba(0,0,0,0.5)";

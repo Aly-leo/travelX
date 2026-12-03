@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
 import { Texte } from "@/composants/Texte";
 import { couleursFixes } from "@/theme/couleursFixes";
@@ -16,7 +16,7 @@ type Props = {
 export function CarteAgence({ agence, onVoirDeparts }: Props) {
   const { palette, espacements, rayons } = useTheme();
 
-  return (
+  const carte = (
     <View
       style={{
         padding: espacements.m,
@@ -133,5 +133,12 @@ export function CarteAgence({ agence, onVoirDeparts }: Props) {
 
       <Bouton titre="Voir les départs" icone="arrow-forward" iconeApres onPress={onVoirDeparts} />
     </View>
+  );
+
+  // Pas de rôle « bouton » sur la carte : elle contient déjà « Voir les départs », et deux boutons imbriqués posent problème sur le web
+  return (
+    <Pressable onPress={onVoirDeparts} accessible={false} style={({ pressed }) => ({ opacity: pressed ? 0.9 : 1 })}>
+      {carte}
+    </Pressable>
   );
 }

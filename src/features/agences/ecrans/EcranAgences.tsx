@@ -100,7 +100,12 @@ export function EcranAgences() {
         ) : null}
 
         {resultats.map((agence) => (
-          <CarteAgence key={agence.id} agence={agence} onVoirDeparts={() => router.navigate("/accueil")} />
+          <CarteAgence
+            key={agence.id}
+            agence={agence}
+            // Sélectionner une agence ouvre l'Accueil avec un filtre automatique : seuls ses départs s'affichent
+            onVoirDeparts={() => router.navigate({ pathname: "/accueil", params: { agence: agence.nom } })}
+          />
         ))}
 
         <View
