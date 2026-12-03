@@ -37,7 +37,6 @@ export function EcranAccueil() {
     setDestination,
     date,
     setDate,
-    lancerRecherche,
     permuter,
     seulementDisponibles,
     basculerDisponibles,
@@ -47,8 +46,7 @@ export function EcranAccueil() {
   const ouvrirDetail = (id: string) => router.push({ pathname: "/accueil/[id]", params: { id } });
 
   const rechercher = () => {
-    Keyboard.dismiss();
-    lancerRecherche();
+    Keyboard.dismiss(); // La liste se met déjà à jour pendant la saisie (après 400 ms sans frappe) : le bouton ferme le clavier
   };
 
   return (
