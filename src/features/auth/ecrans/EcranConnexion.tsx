@@ -11,6 +11,8 @@ import { Lien } from "@/composants/Lien";
 import { useTheme } from "@/theme/useTheme";
 import { Retour } from "@/composants/Retour";
 import { useClavierVisible } from "../hooks/useClavierVisible";
+import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
+import { useConnexion } from "../hooks/useAuth"; // Envoi de la connexion à Supabase
 import { schemaConnexion } from "../schemas";
 
 // Écran 2. Connexion
@@ -18,6 +20,7 @@ export function EcranConnexion() {
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const clavierVisible = useClavierVisible();
+  const connexion = useConnexion(); // mutate pour envoyer, isPending pendant l'envoi, error en cas d'échec
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(schemaConnexion), // Validation par le schéma Zod
     defaultValues: { telephone: "", motDePasse: "" }, // Champs vides au départ
@@ -113,13 +116,20 @@ export function EcranConnexion() {
             </Texte>
           </View>
 
-          <View style={{ paddingTop: espacements.m }}>
-            {/* handleSubmit valide d'abord : le bouton n'est plus désactivé, il explique ce qui ne va pas */}
+          <View style={{ paddingTop: espacements.m, gap: espacements.s }}>
+            {connexion.error ? (
+              // Rendu conditionnel : message seulement en cas d'échec, juste au-dessus du bouton
+              <Texte variante="legende" couleur="erreur" accessibilityRole="alert">
+                {messageErreur(connexion.error)}
+              </Texte>
+            ) : null}
+            {/* handleSubmit valide d'abord ; si la session s'ouvre, le layout racine affiche les onglets */}
             <Bouton
               titre="Se connecter"
               icone="arrow-forward"
               iconeApres
-              onPress={handleSubmit(() => router.replace("/accueil"))}
+              desactive={connexion.isPending} // Désactivé pendant l'envoi : pas de double toucher
+              onPress={handleSubmit((valeurs) => connexion.mutate(valeurs))}
             />
           </View>
         </View>

@@ -1,24 +1,24 @@
 import { zodResolver } from "@hookform/resolvers/zod"; // Fait valider le formulaire par un schéma Zod
-import { useState } from "react"; // État local : le pop-up de confirmation est-il affiché ?
 import { useRouter } from "expo-router";
 import { useForm } from "react-hook-form"; // Gestion du formulaire
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
 import { ChampFormulaire } from "@/composants/ChampFormulaire";
 import { Ecran } from "@/composants/Ecran";
-import { FenetreConfirmation } from "@/composants/FenetreConfirmation";
 import { Lien } from "@/composants/Lien";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
+import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
 import { BandeauInscription } from "../composants/BandeauInscription";
+import { useInscription } from "../hooks/useAuth"; // Envoi de l'inscription à Supabase
 import { schemaInscription } from "../schemas";
 
 // Écran 3. Inscription : bandeau, trois champs validés par le schéma, bouton en bas
 export function EcranInscription() {
   const router = useRouter();
   const { espacements } = useTheme();
-  const [prenom, setPrenom] = useState<string | null>(null); // Rempli quand le compte est créé : affiche le pop-up
+  const inscription = useInscription(); // mutate pour envoyer, isPending pendant l'envoi, error en cas d'échec
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(schemaInscription), // Validation par le schéma Zod
     defaultValues: { nom: "", telephone: "", motDePasse: "" }, // Tous les champs vides au départ
@@ -67,23 +67,22 @@ export function EcranInscription() {
           </View>
 
           <View style={{ gap: espacements.s }}>
-            {/* handleSubmit valide d'abord ; le pop-up apparaît seulement si tout est juste */}
+            {inscription.error ? (
+              // Rendu conditionnel : message seulement en cas d'échec, juste au-dessus du bouton
+              <Texte variante="legende" couleur="erreur" accessibilityRole="alert">
+                {messageErreur(inscription.error)}
+              </Texte>
+            ) : null}
+            {/* handleSubmit valide d'abord ; le compte est créé sur le serveur, puis le layout racine affiche les onglets */}
             <Bouton
               titre="Créer mon compte"
-              onPress={handleSubmit((valeurs) => setPrenom(valeurs.nom.split(" ")[0] ?? valeurs.nom))}
+              desactive={inscription.isPending} // Désactivé pendant l'envoi : pas de compte créé deux fois
+              onPress={handleSubmit((valeurs) => inscription.mutate(valeurs))}
             />
             <Lien introduction="Déjà un compte ?" titre="Se connecter" souligne onPress={() => router.replace("/connexion")} />
           </View>
         </View>
       </KeyboardAvoidingView>
-      {/* Les onglets remplacent le groupe (auth) : une fois le pop-up fermé, Retour ne ramène pas à l'inscription */}
-      <FenetreConfirmation
-        visible={prenom !== null}
-        titre="Compte créé !"
-        message={`Bienvenue sur TravelX, ${prenom ?? ""}. Votre compte est prêt : vous pouvez réserver votre premier voyage.`}
-        libelleBouton="Commencer"
-        onFermer={() => router.replace("/accueil")}
-      />
     </Ecran>
   );
 }
