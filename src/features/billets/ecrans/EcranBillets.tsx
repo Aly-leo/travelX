@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
 import { EcranOnglet } from "@/composants/EcranOnglet";
+import { Chargement, ErreurRequete } from "@/composants/EtatRequete";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { BilletAVenir } from "../composants/BilletAVenir";
@@ -13,7 +14,7 @@ import type { StatutBillet } from "../types";
 export function EcranBillets() {
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
-  const { statut, setStatut, billets, nombreAVenir, nombrePasses } = useBillets();
+  const { statut, setStatut, billets, nombreAVenir, nombrePasses, chargement, erreur, recharger } = useBillets();
 
   // Toucher un billet ouvre son détail : on ne transmet que l'identifiant
   const ouvrirDetail = (id: string) => router.push({ pathname: "/billets/[id]", params: { id } });
@@ -101,9 +102,14 @@ export function EcranBillets() {
           </View>
         ) : null}
 
-        {billets.length === 0 ? (
+        {/* Trois états à la place d'une liste vide : chargement, erreur avec « Réessayer », absence de résultat */}
+        {chargement ? <Chargement /> : null}
+        {!chargement && erreur ? <ErreurRequete erreur={erreur} surReessayer={recharger} /> : null}
+        {!chargement && !erreur && billets.length === 0 ? (
           <Texte couleur="texteSecondaire" style={{ textAlign: "center", paddingVertical: espacements.xl }}>
-            Aucun billet pour le moment.
+            {statut === "avenir"
+              ? "Aucun billet à venir. Réservez un départ depuis l'Accueil."
+              : "Aucun voyage passé pour le moment."}
           </Texte>
         ) : null}
 

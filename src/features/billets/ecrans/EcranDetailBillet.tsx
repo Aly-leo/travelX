@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
 import { EcranOnglet } from "@/composants/EcranOnglet";
+import { EtatRequeteEcran } from "@/composants/EtatRequete";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { couleursFixes } from "@/theme/couleursFixes";
@@ -11,8 +12,12 @@ import { useBillet } from "../hooks/useBillet";
 // Détail d'un billet : trajet, agence, montant, date et statut. Ouvert depuis l'onglet Billets (/billets/[id]).
 export function EcranDetailBillet() {
   const { id } = useLocalSearchParams<{ id: string }>(); // Pour l'adresse /billets/b1, id vaut "b1"
-  const billet = useBillet(id); // Le billet correspondant, ou undefined
+  const { billet, chargement, erreur, recharger } = useBillet(id); // Le billet correspondant, ou undefined
   const { palette, espacements, rayons } = useTheme();
+
+  if (chargement || erreur) {
+    return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} repli="/billets" />;
+  }
 
   if (!billet) {
     // Identifiant inconnu, par exemple dans un lien profond mal écrit

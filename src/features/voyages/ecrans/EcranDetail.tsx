@@ -8,7 +8,8 @@ import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
-import { GrilleSieges, positionPlace } from "../composants/GrilleSieges";
+import { positionPlace } from "@/utils/positionPlace";
+import { GrilleSieges } from "../composants/GrilleSieges";
 import { useDepart } from "../hooks/useDepart";
 
 // Écran 5. Détail : choix de la place dans le bus du départ dont l'identifiant est dans l'adresse

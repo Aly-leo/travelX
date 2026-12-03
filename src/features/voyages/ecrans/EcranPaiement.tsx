@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod"; // Fait valider le formulaire par un schéma Zod
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams, useRouter } from "expo-router"; // Paramètres de l'adresse et navigation
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router"; // Paramètres de l'adresse et navigation
 import { Controller, useForm, useWatch } from "react-hook-form"; // Gestion du formulaire
 import { KeyboardAvoidingView, Platform, View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
@@ -13,11 +13,15 @@ import { Texte } from "@/composants/Texte";
 import { couleursFixes } from "@/theme/couleursFixes"; // Couleurs des logos, identiques dans les deux modes
 import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
+import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
+import { positionPlace } from "@/utils/positionPlace";
 import { BandeauDemonstration } from "../composants/BandeauDemonstration";
 import { ChoixOperateur } from "../composants/ChoixOperateur";
-import { positionPlace } from "../composants/GrilleSieges";
+
 import { useDepart } from "../hooks/useDepart";
+import { useReserver } from "../hooks/useReserver"; // Création de la réservation sur le serveur
 import { schemaPaiement } from "../schemas";
+import { useVoyageurEnCours } from "../stores/voyageurEnCours"; // Informations saisies dans le Formulaire
 
 const OPERATEURS = [
   // Les deux lignes de la maquette, dans l'ordre
@@ -36,6 +40,8 @@ export function EcranPaiement() {
   const { id, place } = useLocalSearchParams<{ id: string; place: string }>(); // /paiement/d1?place=7
   const { depart, chargement, erreur, recharger } = useDepart(id); // Le montant vient des données, jamais de l'écran précédent
   const router = useRouter();
+  const reservation = useReserver(); // mutate pour envoyer, isPending pendant l'envoi, error en cas d'échec
+  const voyageur = useVoyageurEnCours((etat) => etat.voyageur); // Saisi dans le Formulaire, ou null
   const { palette, espacements, rayons } = useTheme();
   const { control, handleSubmit } = useForm({
     resolver: zodResolver(schemaPaiement), // Validation par le schéma Zod
@@ -47,14 +53,23 @@ export function EcranPaiement() {
   const operateurChoisi = useWatch({ control, name: "operateur" }); // Suit le choix de l'opérateur
   const operateur = OPERATEURS.find((o) => o.code === operateurChoisi); // L'opérateur choisi, pour l'étiquette du champ
 
-  // Données valides : on ferme le parcours d'achat (Détail, Formulaire, Paiement) puis on ouvre la Confirmation ;
-  // le vrai paiement arrive à la séance 8
+  // Données valides : la réservation est créée sur le serveur (la base fixe le montant et réserve la place), puis on ferme
+  // le parcours d'achat (Détail, Formulaire, Paiement) et on ouvre la Confirmation ; le vrai paiement arrive à la séance 8
   const payer = handleSubmit((valeurs) => {
-    router.dismissAll();
-    router.push({
-      pathname: "/confirmation/[id]",
-      params: { id: depart?.id ?? "", place: String(numeroPlace), operateur: valeurs.operateur },
-    });
+    if (!depart || !voyageur) return; // Garde : le Formulaire n'a pas été rempli
+    reservation.mutate(
+      { departId: depart.id, place: numeroPlace, voyageur, operateur: valeurs.operateur }, // Seules les valeurs saisies sont envoyées
+      {
+        onSuccess: () => {
+          useVoyageurEnCours.setState({ voyageur: null }); // Les informations ont servi : on les efface
+          router.dismissAll();
+          router.push({
+            pathname: "/confirmation/[id]",
+            params: { id: depart.id, place: String(numeroPlace), operateur: valeurs.operateur },
+          });
+        },
+      },
+    );
   });
 
   if (chargement || erreur) return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} />;
@@ -66,6 +81,11 @@ export function EcranPaiement() {
         <Texte couleur="texteSecondaire">{"Ce départ n'existe pas ou n'est plus disponible."}</Texte>
       </Ecran>
     );
+  }
+
+  if (!voyageur) {
+    // Lien profond direct vers le Paiement : on renvoie vers le Formulaire, qui recueille d'abord les informations du voyageur
+    return <Redirect href={{ pathname: "/reservation/[id]", params: { id: depart.id, place: String(numeroPlace) } }} />;
   }
 
   return (
@@ -215,8 +235,19 @@ export function EcranPaiement() {
             </View>
 
             <View style={{ gap: espacements.s }}>
-              {/* handleSubmit valide le numéro avant de continuer */}
-              <Bouton titre={`Payer ${formaterPrix(depart.prix)}`} icone="wallet-outline" onPress={payer} />
+              {reservation.error ? (
+                // Rendu conditionnel : message seulement en cas d'échec (place prise, réseau...), juste au-dessus du bouton
+                <Texte variante="legende" couleur="erreur" style={{ textAlign: "center" }} accessibilityRole="alert">
+                  {messageErreur(reservation.error)}
+                </Texte>
+              ) : null}
+              {/* handleSubmit valide le numéro avant de continuer ; le bouton est désactivé pendant l'envoi (pas de double paiement) */}
+              <Bouton
+                titre={`Payer ${formaterPrix(depart.prix)}`}
+                icone="wallet-outline"
+                desactive={reservation.isPending}
+                onPress={payer}
+              />
               <Texte variante="legende" couleur="texteSecondaire" style={{ textAlign: "center" }}>
                 En confirmant, vous acceptez les conditions de transport TravelX
               </Texte>
