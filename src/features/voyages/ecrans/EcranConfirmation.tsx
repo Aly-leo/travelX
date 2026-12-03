@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
 import { Ecran } from "@/composants/Ecran";
 import { EnTeteParcours } from "@/composants/EnTeteParcours";
+import { EtatRequeteEcran } from "@/composants/EtatRequete";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
@@ -17,11 +18,13 @@ const NOMS_OPERATEURS: Record<string, string> = { mtn: "MTN MoMo", orange: "Oran
 // Écran 11. Confirmation du billet : le parcours d'achat est terminé, le voyageur retrouve son récapitulatif
 export function EcranConfirmation() {
   const { id, place, operateur } = useLocalSearchParams<{ id: string; place: string; operateur: string }>();
-  const depart = useDepart(id); // Le montant et le trajet viennent des données, jamais de l'adresse
+  const { depart, chargement, erreur, recharger } = useDepart(id); // Le montant et le trajet viennent des données, jamais de l'adresse
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
 
   const numeroPlace = Number(place);
+
+  if (chargement || erreur) return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} />;
 
   if (!depart || !Number.isInteger(numeroPlace)) {
     return (

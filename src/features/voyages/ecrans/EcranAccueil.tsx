@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FlatList, Keyboard, Pressable, View } from "react-native";
+import { FlatList, Keyboard, Pressable, RefreshControl, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { EcranOnglet } from "@/composants/EcranOnglet";
@@ -7,12 +7,12 @@ import { Texte } from "@/composants/Texte";
 import { Carte } from "@/composants/Carte";
 import { Bouton } from "@/composants/Bouton";
 import { ChampSaisie } from "@/composants/ChampSaisie";
+import { Chargement, ErreurRequete } from "@/composants/EtatRequete";
 import { useSalutation } from "@/hooks/useSalutation";
+import { useSession } from "@/services/session"; // L'utilisateur connecté
 import { useTheme } from "@/theme/useTheme";
 import { Filtres } from "../composants/Filtres";
 import { useDeparts } from "../hooks/useDeparts";
-
-const PRENOM = "Alyssa";
 
 // Écran 4. Accueil
 export function EcranAccueil() {
@@ -20,9 +20,17 @@ export function EcranAccueil() {
   const { agence } = useLocalSearchParams<{ agence?: string }>(); // /accueil?agence=Mvan%20Voyages, venant de l'onglet Agences
   const { palette, espacements, rayons } = useTheme();
   const salutation = useSalutation();
+  const nomComplet = useSession((etat) => etat.utilisateur?.user_metadata?.nom); // Nom saisi à l'inscription
+  const prenom = typeof nomComplet === "string" ? (nomComplet.split(" ")[0] ?? "") : ""; // Premier mot du nom
   const [filtresOuverts, setFiltresOuverts] = useState(false);
   const {
-    departsAffiches,
+    resultats,
+    chargement,
+    erreur,
+    chargerLaSuite,
+    chargementSuite,
+    actualiser,
+    actualisation,
     villeDepart,
     setVilleDepart,
     destination,
@@ -46,10 +54,13 @@ export function EcranAccueil() {
   return (
     <EcranOnglet sousTitre="Accueil">
       <FlatList
-        data={departsAffiches}
+        data={resultats}
         keyExtractor={(depart) => depart.id}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
+        onEndReached={chargerLaSuite} // Fin de liste atteinte : page suivante
+        onEndReachedThreshold={0.5} // Déclenché quand il reste une demi-hauteur d'écran à faire défiler
+        refreshControl={<RefreshControl refreshing={actualisation} onRefresh={actualiser} />} // Tirer vers le bas : la liste se recharge
         contentContainerStyle={{ gap: espacements.s, paddingBottom: espacements.l }}
         ListHeaderComponent={
           <View style={{ gap: espacements.m, paddingBottom: espacements.s }}>
@@ -59,7 +70,7 @@ export function EcranAccueil() {
               <View>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                   <Texte variante="sousTitre" accessibilityRole="header">
-                    {salutation} {PRENOM}
+                    {`${salutation} ${prenom}`.trim()}
                   </Texte>
                   <Ionicons name="hand-left" size={18} color={palette.primaire} />
                 </View>
@@ -177,7 +188,7 @@ export function EcranAccueil() {
                     }}
                   >
                     <Texte variante="legendeGras" couleur="primaireFonce">
-                      {departsAffiches.length}
+                      {resultats.length}
                     </Texte>
                   </View>
                 </View>
@@ -200,14 +211,22 @@ export function EcranAccueil() {
           </View>
         }
         ListEmptyComponent={
-          <View style={{ paddingVertical: espacements.xl, alignItems: "center" }}>
-            <Texte variante="corps" couleur="texteSecondaire" style={{ textAlign: "center" }}>
-              {agence
-                ? `Aucun départ de ${agence} ne correspond à votre recherche`
-                : "Aucun départ ne correspond à votre recherche"}
-            </Texte>
-          </View>
+          // Trois états à la place d'un écran vide : chargement, erreur avec « Réessayer », absence de résultat
+          chargement ? (
+            <Chargement />
+          ) : erreur ? (
+            <ErreurRequete erreur={erreur} surReessayer={actualiser} />
+          ) : (
+            <View style={{ paddingVertical: espacements.xl, alignItems: "center" }}>
+              <Texte variante="corps" couleur="texteSecondaire" style={{ textAlign: "center" }}>
+                {agence
+                  ? `Aucun départ de ${agence} ne correspond à votre recherche`
+                  : "Aucun départ ne correspond à votre recherche"}
+              </Texte>
+            </View>
+          )
         }
+        ListFooterComponent={chargementSuite ? <Chargement libelle="Chargement des départs suivants…" /> : undefined}
         renderItem={({ item }) => (
           <Carte
             image={item.photo}

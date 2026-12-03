@@ -7,6 +7,7 @@ import { Bouton } from "@/composants/Bouton";
 import { ChampFormulaire } from "@/composants/ChampFormulaire";
 import { Ecran } from "@/composants/Ecran";
 import { EnTeteParcours } from "@/composants/EnTeteParcours";
+import { EtatRequeteEcran } from "@/composants/EtatRequete";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
 import { couleursFixes } from "@/theme/couleursFixes"; // Couleurs des logos, identiques dans les deux modes
@@ -33,7 +34,7 @@ const garanties: { icone: keyof typeof Ionicons.glyphMap; libelle: string }[] = 
 // Écran 7. Paiement : étape 3 sur 3, bandeau de démonstration, récapitulatif, opérateur, numéro, bouton Payer
 export function EcranPaiement() {
   const { id, place } = useLocalSearchParams<{ id: string; place: string }>(); // /paiement/d1?place=7
-  const depart = useDepart(id); // Le montant vient des données, jamais de l'écran précédent
+  const { depart, chargement, erreur, recharger } = useDepart(id); // Le montant vient des données, jamais de l'écran précédent
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
   const { control, handleSubmit } = useForm({
@@ -55,6 +56,8 @@ export function EcranPaiement() {
       params: { id: depart?.id ?? "", place: String(numeroPlace), operateur: valeurs.operateur },
     });
   });
+
+  if (chargement || erreur) return <EtatRequeteEcran chargement={chargement} erreur={erreur} surReessayer={recharger} />;
 
   if (!depart || !Number.isInteger(numeroPlace)) {
     return (
