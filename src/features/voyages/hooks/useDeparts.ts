@@ -8,7 +8,8 @@ function normaliser(texte: string): string {
 
 // Saisie du formulaire + recherche validée (bouton « Rechercher ») + filtre.
 // La liste affichée est calculée à chaque rendu (useMemo), sans useEffect ni état dupliqué.
-export function useDeparts() {
+// agence : nom de l'agence choisie dans l'onglet Agences (paramètre de l'adresse), ou undefined
+export function useDeparts(agence?: string) {
   const [villeDepart, setVilleDepart] = useState("");
   const [destination, setDestination] = useState("");
   const [date, setDate] = useState("");
@@ -20,11 +21,12 @@ export function useDeparts() {
     const arrivee = normaliser(recherche.arrivee);
     return listerDeparts().filter(
       (d) =>
+        (!agence || normaliser(d.compagnie) === normaliser(agence)) &&
         (!seulementDisponibles || d.disponible) &&
         normaliser(d.ville).includes(depart) &&
         normaliser(d.destination).includes(arrivee),
     );
-  }, [recherche, seulementDisponibles]);
+  }, [agence, recherche, seulementDisponibles]);
 
   const lancerRecherche = () => setRecherche({ depart: villeDepart, arrivee: destination });
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { FlatList, Keyboard, Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { EcranOnglet } from "@/composants/EcranOnglet";
 import { Texte } from "@/composants/Texte";
 import { Carte } from "@/composants/Carte";
@@ -17,6 +17,7 @@ const PRENOM = "Alyssa";
 // Écran 4. Accueil
 export function EcranAccueil() {
   const router = useRouter();
+  const { agence } = useLocalSearchParams<{ agence?: string }>(); // /accueil?agence=Mvan%20Voyages, venant de l'onglet Agences
   const { palette, espacements, rayons } = useTheme();
   const salutation = useSalutation();
   const [filtresOuverts, setFiltresOuverts] = useState(false);
@@ -32,7 +33,7 @@ export function EcranAccueil() {
     permuter,
     seulementDisponibles,
     basculerDisponibles,
-  } = useDeparts();
+  } = useDeparts(agence);
 
   // Toucher la carte ou « Réserver » ouvre le Détail : on ne transmet que l'identifiant, le Détail retrouve le reste
   const ouvrirDetail = (id: string) => router.push({ pathname: "/accueil/[id]", params: { id } });
@@ -132,6 +133,35 @@ export function EcranAccueil() {
               <Bouton titre="Rechercher" icone="search" onPress={rechercher} />
             </View>
 
+            {agence ? (
+              <View
+                style={{
+                  alignSelf: "flex-start",
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: espacements.s,
+                  minHeight: 40,
+                  paddingLeft: espacements.m,
+                  paddingRight: espacements.s,
+                  borderRadius: rayons.pilule,
+                  backgroundColor: palette.teinte,
+                }}
+              >
+                <Ionicons name="bus-outline" size={16} color={palette.primaireFonce} />
+                <Texte variante="legendeGras" couleur="primaireFonce">{`Agence : ${agence}`}</Texte>
+                {/* Retirer le paramètre de l'adresse supprime le filtre */}
+                <Pressable
+                  onPress={() => router.setParams({ agence: undefined })}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel="Retirer le filtre par agence"
+                  style={{ width: 28, height: 28, alignItems: "center", justifyContent: "center" }}
+                >
+                  <Ionicons name="close-circle" size={20} color={palette.primaireFonce} />
+                </Pressable>
+              </View>
+            ) : null}
+
             <View style={{ paddingTop: espacements.xs, gap: espacements.s }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.s }}>
@@ -172,7 +202,9 @@ export function EcranAccueil() {
         ListEmptyComponent={
           <View style={{ paddingVertical: espacements.xl, alignItems: "center" }}>
             <Texte variante="corps" couleur="texteSecondaire" style={{ textAlign: "center" }}>
-              Aucun départ ne correspond à votre recherche
+              {agence
+                ? `Aucun départ de ${agence} ne correspond à votre recherche`
+                : "Aucun départ ne correspond à votre recherche"}
             </Texte>
           </View>
         }
