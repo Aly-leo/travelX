@@ -63,3 +63,19 @@ Attendu : le Détail du départ `d1` s'ouvre avec la barre d'onglets (Accueil ac
 - `npm run typecheck`, `npm run lint`, `npm run verifier` : 0 erreur ; `npx expo export --platform android` et `npx expo-doctor` passent.
 - Parcours complet dans le navigateur (largeur 390 px) : Accueil → Détail → Formulaire (messages d'erreur) → Paiement (numéro trop court refusé, Orange Money, numéro valide) → Billets ; détail d'un billet ; page introuvable.
 - **À vérifier sur téléphone** (non testé ici) : Android et iPhone, le geste de retour, et le lien profond natif. Sur le web, le bouton Retour d'un lien profond vers le Détail ne ramène pas toujours à l'Accueil (le Détail s'empile deux fois) ; le bouton Retour de l'application garde un repli vers `/accueil`.
+
+## Mise à jour : agences de voyage (écrans 13 à 22)
+
+À l'inscription, l'utilisateur choisit un profil (écran 13). Le rôle (`voyageur` ou `agence`) est envoyé à Supabase avec `signUp` et lu dans `user_metadata.role`. Le layout racine protège les écrans par rôle avec `Stack.Protected`.
+
+| Rôle      | Écrans                                                                                                                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Visiteur  | Bienvenue → 13. Choix du profil → Inscription (voyageur) ou 14. Inscription agence ; Connexion ; Mot de passe oublié       |
+| Voyageur  | `(onglets)` : Accueil, Billets, Agences, Profil ; Détail, Formulaire, Paiement, Confirmation                                |
+| Agence    | `(espace)` : 17. Tableau de bord, Départs, 20. Réservations, 18 et 22. Mon agence ; 15. Vérification, 16. Agence validée, 19. Ajouter un départ, 21. Statistiques |
+
+- Après l'écran 14, la session s'ouvre : l'espace agence renvoie vers `/verification` (écran 15) tant que l'agence n'est pas vérifiée. « Continuer plus tard » ouvre l'espace sans vérification (publication refusée par la base).
+- Écran 15 : l'envoi des 2 documents est simulé (mode test de la maquette) ; la fonction SQL `soumettre_verification` valide l'agence quand les 2 documents sont enregistrés. Écran 16 : « Accéder à mon espace agence ».
+- Pendant une connexion, une inscription ou une déconnexion, l'écran de chargement TravelX (`EcranChargement`) recouvre la navigation : la page « Page introuvable » ne s'affiche plus pendant le changement de pile.
+
+Adresses : `/choix-profil`, `/inscription-agence`, `/verification`, `/agence-validee`, `/tableau-de-bord`, `/departs`, `/reservations-recues`, `/mon-agence`, `/nouveau-depart`, `/statistiques`.

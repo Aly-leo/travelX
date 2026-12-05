@@ -43,11 +43,13 @@ export function CarteAgence({ agence, onVoirDeparts }: Props) {
           </View>
           <View style={{ flex: 1 }}>
             <Texte variante="sousTitreGras">{agence.nom}</Texte>
-            <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.xs }}>
-              <Ionicons name="star" size={12} color={couleursFixes.agenceFinexs} />
-              <Texte variante="legendeGras">{agence.note.toString().replace(".", ",")}</Texte>
-              <Texte variante="legende" couleur="texteSecondaire">{`(${agence.avis} avis)`}</Texte>
-            </View>
+            {agence.note !== undefined ? (
+              <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.xs }}>
+                <Ionicons name="star" size={12} color={couleursFixes.agenceFinexs} />
+                <Texte variante="legendeGras">{agence.note.toString().replace(".", ",")}</Texte>
+                <Texte variante="legende" couleur="texteSecondaire">{`(${agence.avis ?? 0} avis)`}</Texte>
+              </View>
+            ) : null}
           </View>
         </View>
         <View

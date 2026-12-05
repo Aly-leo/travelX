@@ -83,7 +83,7 @@ export function EcranDetail() {
             borderColor: palette.bordure,
           }}
         >
-          <GrilleSieges occupees={depart.placesOccupees} choisie={place} surChoix={setPlace} />
+          <GrilleSieges capacite={depart.capacite} occupees={depart.placesOccupees} choisie={place} surChoix={setPlace} />
         </View>
 
         <View

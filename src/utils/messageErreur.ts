@@ -14,6 +14,10 @@ const MESSAGES: Record<string, string> = {
 const MESSAGES_BASE: Record<string, string> = {
   place_prise: "Cette place vient d'être prise. Choisissez-en une autre.", // Deux voyageurs, une même place
   depart_introuvable: "Ce départ n'existe plus.", // Départ supprimé entre-temps
+  place_inexistante: "Cette place n'existe pas dans ce bus.", // Numéro supérieur à la capacité
+  agence_non_verifiee: "Votre agence doit être vérifiée avant de publier un départ.", // Publication refusée
+  documents_manquants: "Envoyez les 2 documents avant de demander la validation.", // Vérification incomplète
+  agence_introuvable: "Aucune agence n'est liée à ce compte.", // Compte voyageur sur un écran d'agence
 };
 
 export function messageErreur(erreur: unknown): string {

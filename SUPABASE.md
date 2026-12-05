@@ -73,3 +73,24 @@ L'iPhone n'est pas utilisable pour le development build sans compte Apple Develo
 | Paiement sans effet                          | `useMutation` : crée la réservation ; la base fixe client, montant, statut et réserve la place |
 
 Adaptations à TravelX : pas de type d'utilisateur (la maquette n'a pas de choix Voyageur / Agence), donc pas de publication de produits ; les « commandes » sont les `reservations`, jointes à `departs` pour former les billets. L'identifiant est le numéro de téléphone, transformé en e-mail technique `…@travelx.app`. La recherche par ville utilise `ilike` : elle ne tient pas compte des majuscules mais bien des accents (« Yaoundé », pas « Yaounde »).
+
+## Mise à jour : agences de voyage
+
+`supabase/schema.sql` contient maintenant (section « MISE À JOUR : agences de voyage ») ce qu'il faut pour l'inscription d'une agence, la publication de départs et les statistiques. Elle est déjà appliquée au projet `travelx` (migrations `travelx_agences` et `travelx_droits_minimaux`) ; relance le script en entier seulement sur un nouveau projet.
+
+| Élément                               | Rôle                                                                                                                         |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `profils.role`                        | `voyageur` ou `agence`, lu par le trigger depuis les données envoyées à `signUp`                                             |
+| table `agences`                       | Nom, e-mail pro, téléphone, ville du siège, adresse, description, villes desservies, statut `en_attente` / `verifiee`        |
+| table `documents_agence`              | RCCM et pièce d'identité du gérant (un seul de chaque type) ; l'envoi est simulé, seule la ligne est enregistrée             |
+| `departs.agence_id`, `statut`, `capacite`, `date_depart` | Un départ appartient à une agence, est `publie` ou `brouillon`, a 1 à 100 places ; `places_libres` = capacité − places prises |
+| trigger `avant_depart`                | Fixe l'agence et son nom ; refuse la publication d'une agence non vérifiée (`agence_non_verifiee`)                           |
+| trigger `avant_reservation`           | Refuse un départ en brouillon, une place supérieure à la capacité (`place_inexistante`) et une place déjà prise              |
+| fonction `soumettre_verification()`   | Valide l'agence quand les 2 documents existent (validation automatique du mode test)                                         |
+| politiques RLS                        | Les voyageurs voient les départs publiés ; une agence voit ses brouillons, ses documents et les réservations de ses départs |
+
+Droits d'accès : Supabase donne par défaut tous les droits aux rôles `anon` et `authenticated`. Le script les retire puis rend seulement ceux dont l'application a besoin, par colonne : une agence ne peut pas modifier son statut de vérification ni les places occupées d'un départ.
+
+Compte agence de test : inscris-toi depuis l'application en choisissant « Agence de voyage ». Un avertissement « Signed-In Users Can Execute SECURITY DEFINER Function » du conseiller de sécurité reste affiché pour `soumettre_verification` : c'est voulu, l'application doit l'appeler.
+
+Limites connues : le logo de l'agence, la sélection réelle d'un fichier et le stockage des documents (Supabase Storage) ne sont pas branchés ; les avis (note moyenne) n'existent pas encore.
