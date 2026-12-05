@@ -35,7 +35,14 @@
         }
       ],
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-sqlite",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TravelX accède à vos photos pour choisir votre photo de profil, le logo de votre agence ou vos documents."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
