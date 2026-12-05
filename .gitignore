@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# Dossier de configuration de l'assistant : non versionné
+.claude/
