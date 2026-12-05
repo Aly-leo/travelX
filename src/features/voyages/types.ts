@@ -16,6 +16,7 @@ export type Depart = {
   gareDepart: string;
   gareArrivee: string;
   duree: string;
+  capacite: number; // Nombre de places du bus (fixé par l'agence)
   placesRestantes: number;
   placesOccupees: readonly number[];
   disponible: boolean;

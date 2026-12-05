@@ -29,6 +29,7 @@ type LigneDepart = {
   duree: string;
   places_occupees: number[];
   places_libres: number;
+  capacite: number;
 };
 
 function versDepart(ligne: LigneDepart): Depart {
@@ -47,6 +48,7 @@ function versDepart(ligne: LigneDepart): Depart {
     gareDepart: ligne.gare_depart,
     gareArrivee: ligne.gare_arrivee,
     duree: ligne.duree,
+    capacite: ligne.capacite,
     placesRestantes: ligne.places_libres,
     placesOccupees: ligne.places_occupees,
     disponible: ligne.places_libres > 0,
@@ -66,6 +68,7 @@ export async function listerDeparts(page: number, filtres: FiltresDeparts): Prom
   let requete = supabase // Construction de la requête, pas encore envoyée
     .from("departs") // Table departs
     .select("*") // Toutes les colonnes
+    .eq("statut", "publie") // Les brouillons des agences ne sont pas proposés aux voyageurs
     .order("cree_le", { ascending: false }) // Les plus récents d'abord
     .order("id") // Ordre de secours, pour que deux départs créés au même instant gardent toujours le même ordre
     .range(debut, debut + TAILLE_PAGE - 1); // Seulement les lignes de cette page (bornes incluses)

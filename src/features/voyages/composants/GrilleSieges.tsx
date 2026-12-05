@@ -4,19 +4,19 @@ import { Texte } from "@/composants/Texte";
 import { tailleTactileMin } from "@/theme/tokens";
 import { useTheme } from "@/theme/useTheme";
 
-const NOMBRE_PLACES = 24;
 const COLONNES = 5; // Deux places, le couloir (colonne vide), puis deux places
 
 type Props = {
+  capacite: number; // Nombre de places du bus
   occupees: readonly number[];
   choisie: number | null;
   surChoix: (place: number) => void;
 };
 
-// Plan du bus de l'écran 5 : 24 places, trois états (libre, occupée, votre choix).
-export function GrilleSieges({ occupees, choisie, surChoix }: Props) {
+// Plan du bus de l'écran 5 : une rangée de 4 places par ligne, trois états (libre, occupée, votre choix).
+export function GrilleSieges({ capacite, occupees, choisie, surChoix }: Props) {
   const { palette, espacements, rayons } = useTheme();
-  const places = Array.from({ length: NOMBRE_PLACES }, (_, i) => i + 1);
+  const places = Array.from({ length: capacite }, (_, i) => i + 1);
 
   // Colonne (1 à 5) de chaque place : la colonne 3 reste vide, c'est le couloir.
   const colonne = (place: number) => {
@@ -24,7 +24,7 @@ export function GrilleSieges({ occupees, choisie, surChoix }: Props) {
     return rang < 2 ? rang + 1 : rang + 2;
   };
 
-  const rangees = Array.from({ length: NOMBRE_PLACES / 4 }, (_, i) => places.slice(i * 4, i * 4 + 4));
+  const rangees = Array.from({ length: Math.ceil(capacite / 4) }, (_, i) => places.slice(i * 4, i * 4 + 4));
 
   return (
     <View style={{ gap: espacements.s }}>

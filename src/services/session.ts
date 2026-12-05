@@ -3,12 +3,15 @@ import { create } from "zustand"; // Petit magasin d'état partagé
 import { clientRequetes } from "./requetes"; // Cache des données du serveur
 import { supabase } from "./supabase"; // Client Supabase
 
+export type RoleUtilisateur = "voyageur" | "agence"; // Choisi à l'inscription (écran 13. Choix du profil)
+
 type EtatSession = {
   // Ce que le magasin contient
   session: Session | null; // Session ouverte, ou null si personne n'est connecté
   utilisateur: User | null; // Utilisateur connecté (identifiant, métadonnées), ou null
   pret: boolean; // Vrai quand la session enregistrée a été relue au démarrage
   bienvenue: string | null; // Prénom à saluer dans le pop-up « Compte créé ! » juste après une inscription
+  transition: boolean; // Vrai un instant après une connexion ou une déconnexion : l'écran de chargement TravelX recouvre la navigation
 };
 
 // Le magasin Zustand : un état client partagé par tous les écrans, sans Provider
@@ -18,7 +21,16 @@ export const useSession = create<EtatSession>()(() => ({
   utilisateur: null, // Personne au départ
   pret: false, // La session n'a pas encore été relue
   bienvenue: null, // Aucun pop-up en attente
+  transition: false, // Aucun changement de session en cours
 }));
+
+// Le rôle de l'utilisateur, lu dans les données envoyées à l'inscription (voyageur par défaut)
+export function roleDe(utilisateur: User | null): RoleUtilisateur {
+  return utilisateur?.user_metadata?.role === "agence" ? "agence" : "voyageur";
+}
+
+const DUREE_TRANSITION = 1000; // Millisecondes pendant lesquelles l'écran de chargement masque le changement de pile
+let minuteurTransition: ReturnType<typeof setTimeout> | undefined;
 
 // Abonnement aux changements de session : connexion, déconnexion, renouvellement du jeton
 export function suivreSession(): () => void {
@@ -26,9 +38,20 @@ export function suivreSession(): () => void {
   const { data } = supabase.auth.onAuthStateChange((evenement, session) => {
     // Appelée au démarrage (INITIAL_SESSION) puis à chaque changement
     if (evenement === "SIGNED_OUT") clientRequetes.clear(); // Déconnexion : on vide le cache, le prochain utilisateur ne verra pas les données du précédent
-    useSession.setState({ session, utilisateur: session?.user ?? null, pret: true }); // Mise à jour du magasin : les écrans abonnés se redessinent
+    const etat = useSession.getState();
+    // Connexion ou déconnexion (la session apparaît ou disparaît) : la pile change d'écrans. Pendant ce changement,
+    // expo-router peut montrer une page d'erreur une fraction de seconde ; on la cache derrière l'écran de chargement.
+    const changement = etat.pret && Boolean(etat.session) !== Boolean(session);
+    useSession.setState({ session, utilisateur: session?.user ?? null, pret: true, ...(changement ? { transition: true } : {}) });
+    if (changement) {
+      clearTimeout(minuteurTransition);
+      minuteurTransition = setTimeout(() => useSession.setState({ transition: false }), DUREE_TRANSITION);
+    }
   });
-  return () => data.subscription.unsubscribe(); // Nettoyage : fin de l'abonnement
+  return () => {
+    clearTimeout(minuteurTransition);
+    data.subscription.unsubscribe(); // Nettoyage : fin de l'abonnement
+  };
 }
 
 // Déconnexion : partagée par toutes les fonctionnalités (aujourd'hui le Profil)

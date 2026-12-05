@@ -98,7 +98,7 @@ export function EcranBienvenue() {
 
         <View style={{ gap: espacements.s, paddingTop: espacements.m }}>
           <Bouton titre="Se connecter" icone="arrow-forward" iconeApres onPress={() => router.push("/connexion")} />
-          <Bouton titre="Créer un compte" type="secondaire" onPress={() => router.push("/inscription")} />
+          <Bouton titre="Créer un compte" type="secondaire" onPress={() => router.push("/choix-profil")} />
           <Texte variante="legende" couleur="texteSecondaire" style={{ textAlign: "center", paddingTop: espacements.xs }}>
             {"En continuant, vous acceptez nos "}
             <Texte variante="legende" couleur="primaire" style={{ textDecorationLine: "underline" }}>

@@ -5,7 +5,7 @@ import { Appearance, Pressable, Switch, View } from "react-native";
 import { EcranOnglet } from "@/composants/EcranOnglet";
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
-import { ChoixTheme, type ModeTheme } from "../composants/ChoixTheme";
+import { ChoixTheme, type ModeTheme } from "@/composants/ChoixTheme";
 import { LigneProfil } from "../composants/LigneProfil";
 import { formaterTelephone } from "@/utils/formaterTelephone"; // "677123456" devient "+237 677 12 34 56"
 import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
