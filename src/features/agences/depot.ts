@@ -1,3 +1,4 @@
+import { urlPhoto } from "@/services/photos"; // Nom de fichier du logo vers adresse (séance 6)
 import { supabase } from "@/services/supabase"; // Client Supabase
 import { agences, villes } from "./donnees";
 import type { Agence } from "./types";
@@ -19,13 +20,14 @@ type LigneAgenceInscrite = {
   adresse: string;
   description: string;
   villes_desservies: string[];
+  logo: string | null;
 };
 
 // Les agences vérifiées inscrites par leurs propriétaires (les agences de démonstration n'ont pas de propriétaire)
 export async function listerAgencesInscrites(): Promise<Agence[]> {
   const { data, error } = await supabase
     .from("agences")
-    .select("id, nom, ville_siege, adresse, description, villes_desservies")
+    .select("id, nom, ville_siege, adresse, description, villes_desservies, logo")
     .eq("statut", "verifiee")
     .not("proprietaire_id", "is", null)
     .order("nom");
@@ -35,6 +37,7 @@ export async function listerAgencesInscrites(): Promise<Agence[]> {
     nom: ligne.nom,
     couleur: "agenceGeneral",
     icone: "business-outline",
+    logo: urlPhoto("logos", ligne.logo),
     badge: { icone: "shield-checkmark-outline", libelle: "Agence vérifiée" },
     gares: ligne.adresse ? `${ligne.adresse}, ${ligne.ville_siege}` : ligne.ville_siege,
     villes: ligne.villes_desservies,

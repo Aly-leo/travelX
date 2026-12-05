@@ -3,6 +3,7 @@ import { ScrollView, View } from "react-native";
 import { SafeAreaView, type Edge } from "react-native-safe-area-context";
 import { useTheme } from "@/theme/useTheme";
 import type { Palette } from "@/theme/tokens";
+import { BandeauReseau } from "./BandeauReseau"; // État du réseau et actions en attente (séance 6)
 
 type Props = {
   children: ReactNode;
@@ -12,13 +13,14 @@ type Props = {
   bords?: Edge[];
 };
 
-// Conteneur d'écran : zones sûres, fond du thème, défilement optionnel.
+// Conteneur d'écran : zones sûres, fond du thème, bandeau du réseau, défilement optionnel.
 export function Ecran({ children, defilement = false, fond = "fond", bords }: Props) {
   const { palette, espacements } = useTheme();
   const contenu = { padding: espacements.m, flexGrow: 1 };
 
   return (
     <SafeAreaView edges={bords} style={{ flex: 1, backgroundColor: palette[fond] }}>
+      <BandeauReseau />
       {defilement ? (
         <ScrollView contentContainerStyle={contenu} keyboardShouldPersistTaps="handled">
           {children}

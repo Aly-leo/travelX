@@ -7,6 +7,7 @@ import { Ecran } from "@/composants/Ecran";
 import { IndicateurEtapes } from "@/composants/IndicateurEtapes";
 import { Retour } from "@/composants/Retour";
 import { Texte } from "@/composants/Texte";
+import { useEnLigne } from "@/services/reseau"; // Le téléphone est-il connecté ? (séance 6)
 import { useTheme } from "@/theme/useTheme";
 import { messageErreur } from "@/utils/messageErreur";
 import { useAgence, useDocuments, useEnvoiDocument, useSoumettreVerification } from "../hooks/useAgence";
@@ -31,15 +32,15 @@ function CarteDocument({
 }) {
   const { palette, espacements, rayons } = useTheme();
   const envoi = useEnvoiDocument(agenceId, type, existant);
-  const enCours = envoi.progression > 0 && !envoi.envoye;
-  const libelle = envoi.envoye ? "Envoyé" : enCours ? "Envoi…" : "Joindre";
+  const enLigne = useEnLigne(); // Un envoi de fichier demande une connexion
+  const libelle = envoi.envoye ? "Envoyé" : envoi.enCours ? "Envoi…" : "Joindre";
 
   return (
     <Pressable
-      onPress={envoi.demarrer}
+      onPress={enLigne ? envoi.demarrer : undefined} // Hors ligne : rien ne part, le message ci-dessous l'explique
       accessibilityRole="button"
       accessibilityLabel={`${TITRES[type]} : ${envoi.envoye ? "envoyé" : "touchez pour joindre le document"}`}
-      accessibilityState={{ disabled: envoi.envoye || enCours }}
+      accessibilityState={{ disabled: envoi.envoye || envoi.enCours || !enLigne }}
       style={{
         padding: espacements.m,
         gap: espacements.s,
@@ -65,9 +66,11 @@ function CarteDocument({
         <View style={{ flex: 1 }}>
           <Texte variante="libelle">{TITRES[type]}</Texte>
           <Texte variante="legende" couleur="texteSecondaire">
-            {envoi.envoye || enCours
-              ? `${envoi.fichier.nomFichier} · ${mo(envoi.fichier.tailleOctets)}`
-              : "PDF ou image · 5 Mo maximum"}
+            {envoi.fichier
+              ? `Photo envoyée · ${mo(envoi.fichier.tailleOctets)}`
+              : enLigne
+                ? "Photo JPEG, PNG ou WebP, choisie dans la galerie"
+                : "Hors ligne : l'envoi demande une connexion"}
           </Texte>
         </View>
         <View
@@ -91,13 +94,6 @@ function CarteDocument({
           </Texte>
         </View>
       </View>
-      {envoi.envoye || enCours ? (
-        <View style={{ height: 6, borderRadius: rayons.pilule, backgroundColor: palette.bordure, overflow: "hidden" }}>
-          <View
-            style={{ width: `${envoi.progression}%`, height: 6, borderRadius: rayons.pilule, backgroundColor: palette.primaire }}
-          />
-        </View>
-      ) : null}
       {envoi.erreur ? (
         <Texte variante="legende" couleur="erreur" accessibilityRole="alert">
           {messageErreur(envoi.erreur)}
@@ -107,7 +103,7 @@ function CarteDocument({
   );
 }
 
-// Écran 15. Vérification des documents (étape 2 sur 3) : les 2 documents, envoi simulé en mode test
+// Écran 15. Vérification des documents (étape 2 sur 3) : les 2 documents, photos importées depuis la galerie
 export function EcranVerification() {
   const router = useRouter();
   const { palette, espacements, rayons } = useTheme();
@@ -163,7 +159,7 @@ export function EcranVerification() {
         >
           <Ionicons name="information-circle-outline" size={20} color={palette.primaire} />
           <Texte variante="legende" couleur="primaireFonce" style={{ flex: 1, lineHeight: 18 }}>
-            Mode test : l&apos;envoi est simulé et la validation est automatique.
+            Mode test : les photos sont bien envoyées, mais la validation de l&apos;agence est automatique.
           </Texte>
         </View>
 

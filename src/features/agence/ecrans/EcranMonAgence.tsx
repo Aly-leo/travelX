@@ -6,6 +6,7 @@ import { Bouton } from "@/composants/Bouton";
 import { ChoixTheme, type ModeTheme } from "@/composants/ChoixTheme";
 import { Ecran } from "@/composants/Ecran";
 import { Chargement, ErreurRequete } from "@/composants/EtatRequete";
+import { Photo } from "@/composants/Photo"; // Logo de l'agence, avec cache sur le disque
 import { Texte } from "@/composants/Texte";
 import { useTheme } from "@/theme/useTheme";
 import { formaterTelephone } from "@/utils/formaterTelephone";
@@ -105,18 +106,12 @@ export function EcranMonAgence() {
 
         <View style={[carte, { padding: espacements.m, gap: espacements.m }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.m }}>
-            <View
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: rayons.pilule,
-                backgroundColor: palette.primaire,
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <Ionicons name="business-outline" size={30} color={palette.surPrimaire} />
-            </View>
+            <Photo
+              source={donnees.logo ? { uri: donnees.logo } : undefined}
+              description={`Logo de ${donnees.nom}`}
+              style={{ width: 64, height: 64, borderRadius: rayons.pilule, backgroundColor: palette.primaire }}
+              repli={<Ionicons name="business-outline" size={30} color={palette.surPrimaire} />}
+            />
             <View style={{ flex: 1, alignItems: "flex-start", gap: espacements.xs }}>
               <Texte variante="sousTitreGras">{donnees.nom}</Texte>
               <Texte variante="legende" couleur="texteSecondaire">{`${donnees.villeSiege}, Cameroun`}</Texte>

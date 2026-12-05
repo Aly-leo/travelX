@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"; // Requêtes et mutations
+import { choisirImage } from "@/services/photos"; // Choix d'une image dans la galerie (séance 6)
 import { deconnecter, useSession } from "@/services/session"; // Utilisateur connecté et déconnexion
 import {
-  enregistrerDocument,
+  changerLogo,
+  envoyerDocument,
   lireAgence,
   listerDocuments,
   modifierAgence,
@@ -39,49 +40,54 @@ export function useDocuments(agenceId: string | undefined) {
   });
 }
 
-// Fichiers proposés en mode test : la maquette simule l'envoi, aucun fichier n'est choisi ni transféré
-const FICHIERS_TEST: Record<TypeDocument, { nomFichier: string; tailleOctets: number }> = {
-  rccm: { nomFichier: "RCCM_agence.pdf", tailleOctets: 1_200_000 },
-  piece_identite: { nomFichier: "CNI_gerant.jpg", tailleOctets: 2_400_000 },
-};
-
-export type EtatEnvoi = { progression: number; envoye: boolean; document: DocumentAgence | null };
-
-// Simule l'envoi d'un document : une barre de progression de 0 à 100 %, puis l'enregistrement de la ligne du document
+// Envoi d'un document de vérification : choix d'une photo dans la galerie, envoi dans le dossier privé, puis enregistrement
 export function useEnvoiDocument(agenceId: string | undefined, type: TypeDocument, existant: DocumentAgence | undefined) {
   const clientRequetes = useQueryClient();
-  const [progression, setProgression] = useState(0); // 0 à 100
-  const minuteur = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
-  const valeur = useRef(0); // Progression courante, lue par le minuteur sans attendre le prochain rendu
-  useEffect(() => () => clearInterval(minuteur.current), []); // Arrête la simulation si l'écran se ferme
-
-  const enregistrement = useMutation({
-    mutationFn: (document: Omit<DocumentAgence, "statut">) => enregistrerDocument(agenceId ?? "", document),
-    onSuccess: () => clientRequetes.invalidateQueries({ queryKey: ["agence", "documents"] }),
+  const utilisateur = useSession((etat) => etat.utilisateur);
+  const envoi = useMutation({
+    mutationFn: async () => {
+      if (!agenceId || !utilisateur) return false;
+      const image = await choisirImage(false); // Document entier : pas de recadrage carré
+      if (!image) return false; // Galerie fermée sans choix
+      await envoyerDocument(agenceId, utilisateur.id, type, image);
+      return true;
+    },
+    onSuccess: (envoye) => {
+      if (envoye) return clientRequetes.invalidateQueries({ queryKey: ["agence", "documents"] });
+    },
   });
-
-  const demarrer = () => {
-    if (!agenceId || existant || progression > 0) return;
-    valeur.current = 5;
-    setProgression(5);
-    minuteur.current = setInterval(() => {
-      valeur.current = Math.min(100, valeur.current + 12); // La barre avance de 12 % toutes les 250 ms
-      setProgression(valeur.current);
-      if (valeur.current === 100) {
-        clearInterval(minuteur.current);
-        enregistrement.mutate({ type, ...FICHIERS_TEST[type] }); // Fin de l'envoi simulé : la ligne du document est enregistrée
-      }
-    }, 250);
-  };
-
-  const envoye = Boolean(existant) || (progression === 100 && enregistrement.isSuccess);
   return {
-    progression: existant ? 100 : progression,
-    envoye,
-    erreur: enregistrement.error,
-    fichier: existant ?? { type, ...FICHIERS_TEST[type], statut: "envoye" as const },
-    demarrer,
+    envoye: Boolean(existant), // La ligne du document existe : il est envoyé
+    enCours: envoi.isPending, // Choix de l'image ou envoi en cours
+    erreur: envoi.error,
+    fichier: existant,
+    demarrer: () => {
+      if (!existant && !envoi.isPending) envoi.mutate();
+    },
   };
+}
+
+// Écran 18. Mon agence : importer le logo de l'agence depuis la galerie
+export function useChangerLogo(agenceId: string) {
+  const clientRequetes = useQueryClient();
+  const utilisateur = useSession((etat) => etat.utilisateur);
+  return useMutation({
+    mutationFn: async () => {
+      if (!utilisateur) return false;
+      const image = await choisirImage(true); // Logo carré
+      if (!image) return false; // Galerie fermée sans choix
+      await changerLogo(agenceId, utilisateur.id, image);
+      return true;
+    },
+    onSuccess: (change) => {
+      if (change)
+        return Promise.all([
+          clientRequetes.invalidateQueries({ queryKey: ["agence"] }), // Mon agence
+          clientRequetes.invalidateQueries({ queryKey: ["agences"] }), // L'onglet Agences des voyageurs
+          clientRequetes.invalidateQueries({ queryKey: ["departs"] }), // Les cartes de départs des voyageurs
+        ]);
+    },
+  });
 }
 
 // Demande de validation : la base valide l'agence quand les 2 documents sont là

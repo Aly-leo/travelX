@@ -1,12 +1,13 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import { QueryClientProvider } from "@tanstack/react-query"; // Rend le cache de TanStack Query accessible à tous les écrans
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"; // Comme QueryClientProvider, et enregistre le cache sur le téléphone (séance 6)
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as SplashScreen from "expo-splash-screen";
 import { useFonts } from "expo-font";
 import { EcranChargement } from "@/composants/EcranChargement"; // Écran de chargement TravelX
-import { clientRequetes } from "@/services/requetes"; // Le cache des données du serveur
+import { demarrerSynchronisation } from "@/services/fileAttente"; // Envoi des actions faites hors ligne
+import { clientRequetes, persisteur, UNE_JOURNEE } from "@/services/requetes"; // Le cache des données du serveur et son persisteur
 import { roleDe, suivreSession, useSession } from "@/services/session"; // Session partagée et abonnement à ses changements
 import { policesRoboto } from "@/theme/polices";
 import { useTheme } from "@/theme/useTheme";
@@ -27,6 +28,7 @@ export default function LayoutRacine() {
   const policesPretes = policesChargees || erreurPolices !== null; // Polices chargées, ou échec : on continue avec la police du système
 
   useEffect(() => suivreSession(), []); // Abonnement aux changements de session au montage ; la fonction renvoyée l'arrête au démontage
+  useEffect(() => demarrerSynchronisation(), []); // File d'attente : envoi au lancement, au retour du réseau et à chaque connexion (séance 6)
 
   useEffect(() => {
     if (policesPretes && sessionPrete) SplashScreen.hideAsync(); // Tout est prêt : on retire l'écran de démarrage
@@ -35,8 +37,12 @@ export default function LayoutRacine() {
   if (!policesPretes || !sessionPrete) return null; // Rien à afficher tant que le chargement n'est pas terminé
 
   return (
-    // Le Provider entoure toute l'application : chaque écran peut utiliser useQuery et useMutation
-    <QueryClientProvider client={clientRequetes}>
+    // Le Provider entoure toute l'application : chaque écran peut utiliser useQuery et useMutation. Le cache est enregistré
+    // sur le téléphone pendant 24 h : au lancement suivant, même sans réseau, les dernières données reçues sont affichées.
+    <PersistQueryClientProvider
+      client={clientRequetes}
+      persistOptions={{ persister: persisteur, maxAge: UNE_JOURNEE, buster: "1" }}
+    >
       <StatusBar style="auto" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.fond } }}>
         <Stack.Protected guard={!session}>
@@ -66,6 +72,6 @@ export default function LayoutRacine() {
           <EcranChargement />
         </View>
       ) : null}
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

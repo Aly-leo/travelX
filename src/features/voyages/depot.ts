@@ -1,3 +1,4 @@
+import { urlPhoto } from "@/services/photos"; // Nom de fichier du logo vers adresse (séance 6)
 import { supabase } from "@/services/supabase"; // Client Supabase
 import type { BadgeCompagnie, Depart, Operateur, Voyageur } from "./types"; // Types de la fonctionnalité
 
@@ -30,15 +31,20 @@ type LigneDepart = {
   places_occupees: number[];
   places_libres: number;
   capacite: number;
+  agences?: { logo: string | null } | { logo: string | null }[] | null; // Logo de l'agence qui a publié le départ (séance 6)
 };
+
+const COLONNES = "*, agences(logo)"; // Le départ et le logo de son agence (les départs d'origine n'ont pas d'agence)
 
 function versDepart(ligne: LigneDepart): Depart {
   // Ligne de la base vers type de l'application (noms en camelCase) : les écrans ne voient jamais les noms de colonnes
+  const agence = Array.isArray(ligne.agences) ? ligne.agences[0] : ligne.agences; // Objet ou liste d'un élément selon l'inférence
+  const logo = urlPhoto("logos", agence?.logo); // Adresse du logo envoyé par l'agence, ou undefined
   return {
     id: ligne.id,
     compagnie: ligne.compagnie,
     badge: ligne.badge ?? undefined,
-    photo: PHOTOS[ligne.photo] ?? PHOTOS.general,
+    photo: logo ? { uri: logo } : (PHOTOS[ligne.photo] ?? PHOTOS.general), // Le logo de l'agence remplace l'image de l'application
     ville: ligne.ville,
     destination: ligne.destination,
     jour: ligne.jour,
@@ -67,7 +73,7 @@ export async function listerDeparts(page: number, filtres: FiltresDeparts): Prom
   const debut = page * TAILLE_PAGE; // Page 0 : lignes 0 à 5 ; page 1 : lignes 6 à 11...
   let requete = supabase // Construction de la requête, pas encore envoyée
     .from("departs") // Table departs
-    .select("*") // Toutes les colonnes
+    .select(COLONNES) // Toutes les colonnes et le logo de l'agence
     .eq("statut", "publie") // Les brouillons des agences ne sont pas proposés aux voyageurs
     .order("cree_le", { ascending: false }) // Les plus récents d'abord
     .order("id") // Ordre de secours, pour que deux départs créés au même instant gardent toujours le même ordre
@@ -88,7 +94,7 @@ export async function listerDeparts(page: number, filtres: FiltresDeparts): Prom
 // Les écrans 5. Détail, 6. Formulaire et 7. Paiement ont besoin d'un seul départ : on le demande par son identifiant.
 // maybeSingle renvoie null au lieu d'une erreur si aucune ligne ne correspond.
 export async function trouverDepart(id: string): Promise<Depart | null> {
-  const { data, error } = await supabase.from("departs").select("*").eq("id", id).maybeSingle(); // Une ligne au plus
+  const { data, error } = await supabase.from("departs").select(COLONNES).eq("id", id).maybeSingle(); // Une ligne au plus
   if (error) throw error; // Erreur réseau ou refus
   return data ? versDepart(data as LigneDepart) : null; // null si aucun départ ne porte cet identifiant
 }

@@ -1,4 +1,4 @@
-import type { ImageSourcePropType } from "react-native";
+import type { SourcePhoto } from "@/composants/Photo"; // Image de l'application ou adresse du logo de l'agence
 
 export type BadgeCompagnie = "verifiee" | "premium";
 
@@ -6,7 +6,7 @@ export type Depart = {
   id: string;
   compagnie: string;
   badge?: BadgeCompagnie;
-  photo: ImageSourcePropType;
+  photo: SourcePhoto; // Photo de l'agence : logo envoyé par l'agence, ou image de l'application
   ville: string;
   destination: string;
   jour: string;

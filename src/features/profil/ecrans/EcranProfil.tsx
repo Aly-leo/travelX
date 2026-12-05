@@ -3,19 +3,23 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { Appearance, Pressable, Switch, View } from "react-native";
 import { EcranOnglet } from "@/composants/EcranOnglet";
+import { Photo } from "@/composants/Photo"; // Photo avec cache sur le disque (séance 6)
 import { Texte } from "@/composants/Texte";
+import { useEnLigne } from "@/services/reseau"; // Un envoi de fichier demande une connexion
 import { useTheme } from "@/theme/useTheme";
 import { ChoixTheme, type ModeTheme } from "@/composants/ChoixTheme";
 import { LigneProfil } from "../composants/LigneProfil";
 import { formaterTelephone } from "@/utils/formaterTelephone"; // "677123456" devient "+237 677 12 34 56"
 import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
-import { useDeconnexion, useProfil } from "../hooks/useProfil"; // Profil lu sur le serveur et déconnexion
+import { useChangerAvatar, useDeconnexion, useProfil } from "../hooks/useProfil"; // Profil lu sur le serveur, photo et déconnexion
 
 // Écran 8. Profil : carte de l'utilisateur, réglages, déconnexion
 export function EcranProfil() {
   const router = useRouter();
   const { profil, erreur } = useProfil(); // Profil de l'utilisateur connecté, ou null pendant le chargement
   const deconnexion = useDeconnexion(); // mutate pour se déconnecter
+  const avatar = useChangerAvatar(); // mutate ouvre la galerie puis envoie la photo choisie
+  const enLigne = useEnLigne();
   const utilisateur = {
     // Valeurs affichées : vides tant que le profil n'est pas chargé
     initiales: profil?.initiales ?? "",
@@ -67,21 +71,23 @@ export function EcranProfil() {
 
         <View style={[carte, { padding: espacements.m, gap: espacements.m }]}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: espacements.m }}>
-            <View>
-              <View
-                style={{
-                  width: 64,
-                  height: 64,
-                  borderRadius: rayons.pilule,
-                  backgroundColor: palette.primaire,
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <Texte variante="sousTitreGras" couleur="surPrimaire">
-                  {utilisateur.initiales}
-                </Texte>
-              </View>
+            <Pressable
+              onPress={() => avatar.mutate()}
+              disabled={avatar.isPending || !enLigne} // Hors ligne : l'import d'une photo demande une connexion
+              accessibilityRole="button"
+              accessibilityLabel="Changer la photo de profil"
+              accessibilityState={{ disabled: avatar.isPending || !enLigne }}
+            >
+              <Photo
+                source={profil?.avatar ? { uri: profil.avatar } : undefined}
+                description="Photo de profil"
+                style={{ width: 64, height: 64, borderRadius: rayons.pilule, backgroundColor: palette.primaire }}
+                repli={
+                  <Texte variante="sousTitreGras" couleur="surPrimaire">
+                    {utilisateur.initiales}
+                  </Texte>
+                }
+              />
               <View
                 style={{
                   position: "absolute",
@@ -97,9 +103,9 @@ export function EcranProfil() {
                   borderColor: palette.fond,
                 }}
               >
-                <Ionicons name="checkmark" size={10} color={palette.surPrimaire} />
+                <Ionicons name={avatar.isPending ? "hourglass-outline" : "camera"} size={10} color={palette.surPrimaire} />
               </View>
-            </View>
+            </Pressable>
             <View style={{ flex: 1, gap: 2 }}>
               <Texte variante="sousTitre">{utilisateur.nom}</Texte>
               <Texte variante="legende" couleur="texteSecondaire">
@@ -220,9 +226,9 @@ export function EcranProfil() {
           />
         </View>
 
-        {erreur || deconnexion.error ? (
+        {erreur || deconnexion.error || avatar.error ? (
           <Texte variante="legende" couleur="erreur" style={{ textAlign: "center" }} accessibilityRole="alert">
-            {messageErreur(erreur ?? deconnexion.error)}
+            {messageErreur(erreur ?? deconnexion.error ?? avatar.error)}
           </Texte>
         ) : null}
 

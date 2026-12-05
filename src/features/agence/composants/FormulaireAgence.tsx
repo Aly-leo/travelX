@@ -11,6 +11,7 @@ import { useTheme } from "@/theme/useTheme";
 import { messageErreur } from "@/utils/messageErreur";
 import { useModifierAgence } from "../hooks/useAgence";
 import { schemaAgence } from "../schemas";
+import { ChoixLogo } from "./ChoixLogo"; // Logo de l'agence, importé depuis la galerie
 import type { Agence } from "../types";
 
 type Props = {
@@ -45,23 +46,7 @@ export function FormulaireAgence({ agence, surTermine, surAnnuler }: Props) {
 
   return (
     <View style={{ gap: espacements.m }}>
-      <View style={{ alignItems: "center", gap: espacements.s }}>
-        <View
-          style={{
-            width: 96,
-            height: 96,
-            borderRadius: rayons.pilule,
-            backgroundColor: palette.teinte,
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          <Ionicons name="business-outline" size={44} color={palette.primaire} />
-        </View>
-        <Texte variante="legende" couleur="texteSecondaire">
-          Le logo de l&apos;agence sera bientôt disponible.
-        </Texte>
-      </View>
+      <ChoixLogo agence={agence} />
 
       <ChampFormulaire control={control} nom="nom" etiquette="Nom de l'agence" autoCapitalize="words" />
       <ChampFormulaire control={control} nom="villeSiege" etiquette="Ville du siège" autoCapitalize="words" />

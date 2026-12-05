@@ -1,6 +1,6 @@
 import type { Session, User } from "@supabase/supabase-js"; // Types de la session et de l'utilisateur
 import { create } from "zustand"; // Petit magasin d'état partagé
-import { clientRequetes } from "./requetes"; // Cache des données du serveur
+import { clientRequetes, persisteur } from "./requetes"; // Cache des données du serveur et son enregistrement sur le téléphone
 import { supabase } from "./supabase"; // Client Supabase
 
 export type RoleUtilisateur = "voyageur" | "agence"; // Choisi à l'inscription (écran 13. Choix du profil)
@@ -37,7 +37,11 @@ export function suivreSession(): () => void {
   // Renvoie la fonction qui arrête l'abonnement
   const { data } = supabase.auth.onAuthStateChange((evenement, session) => {
     // Appelée au démarrage (INITIAL_SESSION) puis à chaque changement
-    if (evenement === "SIGNED_OUT") clientRequetes.clear(); // Déconnexion : on vide le cache, le prochain utilisateur ne verra pas les données du précédent
+    if (evenement === "SIGNED_OUT") {
+      // Déconnexion : on vide le cache en mémoire ET celui enregistré sur le téléphone (séance 6), le prochain utilisateur ne verra pas les données du précédent
+      clientRequetes.clear();
+      void persisteur.removeClient();
+    }
     const etat = useSession.getState();
     // Connexion ou déconnexion (la session apparaît ou disparaît) : la pile change d'écrans. Pendant ce changement,
     // expo-router peut montrer une page d'erreur une fraction de seconde ; on la cache derrière l'écran de chargement.

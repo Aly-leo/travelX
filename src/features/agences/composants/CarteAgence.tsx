@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, View } from "react-native";
 import { Bouton } from "@/composants/Bouton";
+import { Photo } from "@/composants/Photo"; // Logo avec cache sur le disque (séance 6)
 import { Texte } from "@/composants/Texte";
 import { couleursFixes } from "@/theme/couleursFixes";
 import { useTheme } from "@/theme/useTheme";
@@ -29,18 +30,12 @@ export function CarteAgence({ agence, onVoirDeparts }: Props) {
     >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espacements.s }}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: espacements.s }}>
-          <View
-            style={{
-              width: 40,
-              height: 40,
-              borderRadius: rayons.moyen,
-              backgroundColor: couleursFixes[agence.couleur],
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <Ionicons name={agence.icone} size={20} color={couleursFixes.surMarque} />
-          </View>
+          <Photo
+            source={agence.logo ? { uri: agence.logo } : undefined}
+            description={`Logo de ${agence.nom}`}
+            style={{ width: 40, height: 40, borderRadius: rayons.moyen, backgroundColor: couleursFixes[agence.couleur] }}
+            repli={<Ionicons name={agence.icone} size={20} color={couleursFixes.surMarque} />}
+          />
           <View style={{ flex: 1 }}>
             <Texte variante="sousTitreGras">{agence.nom}</Texte>
             {agence.note !== undefined ? (

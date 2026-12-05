@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FlatList, Keyboard, Pressable, RefreshControl, View } from "react-native";
+import { FlashList } from "@shopify/flash-list"; // Liste qui recycle ses cellules au lieu de les recréer (séance 6)
+import { Keyboard, Pressable, RefreshControl, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { EcranOnglet } from "@/composants/EcranOnglet";
@@ -10,9 +11,15 @@ import { ChampSaisie } from "@/composants/ChampSaisie";
 import { Chargement, ErreurRequete } from "@/composants/EtatRequete";
 import { useSalutation } from "@/hooks/useSalutation";
 import { useSession } from "@/services/session"; // L'utilisateur connecté
+import { espacements } from "@/theme/tokens"; // Mesures de la maquette
 import { useTheme } from "@/theme/useTheme";
 import { Filtres } from "../composants/Filtres";
 import { useDeparts } from "../hooks/useDeparts";
+
+// Espace entre deux cartes, dessiné par FlashList
+function Separateur() {
+  return <View style={{ height: espacements.s }} />;
+}
 
 // Écran 4. Accueil
 export function EcranAccueil() {
@@ -51,7 +58,7 @@ export function EcranAccueil() {
 
   return (
     <EcranOnglet sousTitre="Accueil">
-      <FlatList
+      <FlashList
         data={resultats}
         keyExtractor={(depart) => depart.id}
         keyboardShouldPersistTaps="handled"
@@ -59,7 +66,8 @@ export function EcranAccueil() {
         onEndReached={chargerLaSuite} // Fin de liste atteinte : page suivante
         onEndReachedThreshold={0.5} // Déclenché quand il reste une demi-hauteur d'écran à faire défiler
         refreshControl={<RefreshControl refreshing={actualisation} onRefresh={actualiser} />} // Tirer vers le bas : la liste se recharge
-        contentContainerStyle={{ gap: espacements.s, paddingBottom: espacements.l }}
+        contentContainerStyle={{ paddingBottom: espacements.l }}
+        ItemSeparatorComponent={Separateur} // Écart entre deux cartes (FlashList ne prend pas en charge « gap »)
         ListHeaderComponent={
           <View style={{ gap: espacements.m, paddingBottom: espacements.s }}>
             <View

@@ -94,3 +94,19 @@ Droits d'accès : Supabase donne par défaut tous les droits aux rôles `anon` e
 Compte agence de test : inscris-toi depuis l'application en choisissant « Agence de voyage ». Un avertissement « Signed-In Users Can Execute SECURITY DEFINER Function » du conseiller de sécurité reste affiché pour `soumettre_verification` : c'est voulu, l'application doit l'appeler.
 
 Limites connues : le logo de l'agence, la sélection réelle d'un fichier et le stockage des documents (Supabase Storage) ne sont pas branchés ; les avis (note moyenne) n'existent pas encore.
+
+## Mise à jour TP 6 : photos dans Supabase Storage
+
+Le script `supabase/seance6.sql` (déjà appliqué au projet `travelx`, migration `travelx_seance6_photos`) s'exécute **après** `schema.sql`. Il peut être relancé sans erreur.
+
+| Élément                      | Rôle                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| bucket `avatars` (public)    | Photos de profil, 2 Mo maximum, JPEG, PNG ou WebP                                                 |
+| bucket `logos` (public)      | Logos des agences, 2 Mo maximum, réservé aux comptes qui ont une agence                           |
+| bucket `documents-agence`    | RCCM et pièce d'identité, **privé**, 5 Mo maximum, lisible seulement par l'agence propriétaire    |
+| `profils.avatar`, `agences.logo` | Chemin du fichier dans le bucket (l'adresse complète est calculée par l'application)          |
+| politique « Modifier son profil » | Un utilisateur ne modifie que sa propre ligne, et seulement la colonne `avatar` (droit par colonne) |
+| droit `insert (id)` sur `departs` | Un départ créé hors ligne garde l'identifiant créé sur le téléphone (pas de doublon à l'envoi) |
+| politiques sur `storage.objects` | Dépôt, remplacement et suppression seulement dans le dossier `<identifiant de l'utilisateur>/`  |
+
+Les cartes de départs lisent le logo par la relation `departs.agence_id`, avec `select("*, agences(logo)")` : changer de logo met à jour toutes les cartes, sans copier le fichier.

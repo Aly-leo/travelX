@@ -15,6 +15,7 @@ import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
 import { messageErreur } from "@/utils/messageErreur"; // Erreur de Supabase vers phrase lisible
 import { positionPlace } from "@/utils/positionPlace";
+import { useEnLigne } from "@/services/reseau"; // Le téléphone est-il connecté ? (séance 6)
 import { BandeauDemonstration } from "../composants/BandeauDemonstration";
 import { ChoixOperateur } from "../composants/ChoixOperateur";
 
@@ -41,6 +42,7 @@ export function EcranPaiement() {
   const { depart, chargement, erreur, recharger } = useDepart(id); // Le montant vient des données, jamais de l'écran précédent
   const router = useRouter();
   const reservation = useReserver(); // mutate pour envoyer, isPending pendant l'envoi, error en cas d'échec
+  const enLigne = useEnLigne(); // Un paiement ne peut pas attendre le réseau : il est désactivé hors ligne
   const voyageur = useVoyageurEnCours((etat) => etat.voyageur); // Saisi dans le Formulaire, ou null
   const { palette, espacements, rayons } = useTheme();
   const { control, handleSubmit } = useForm({
@@ -235,6 +237,11 @@ export function EcranPaiement() {
             </View>
 
             <View style={{ gap: espacements.s }}>
+              {!enLigne ? (
+                <Texte variante="legende" couleur="erreur" style={{ textAlign: "center" }} accessibilityRole="alert">
+                  Hors ligne : le paiement demande une connexion internet. Il sera possible au retour du réseau.
+                </Texte>
+              ) : null}
               {reservation.error ? (
                 // Rendu conditionnel : message seulement en cas d'échec (place prise, réseau...), juste au-dessus du bouton
                 <Texte variante="legende" couleur="erreur" style={{ textAlign: "center" }} accessibilityRole="alert">
@@ -245,7 +252,7 @@ export function EcranPaiement() {
               <Bouton
                 titre={`Payer ${formaterPrix(depart.prix)}`}
                 icone="wallet-outline"
-                desactive={reservation.isPending}
+                desactive={reservation.isPending || !enLigne}
                 onPress={payer}
               />
               <Texte variante="legende" couleur="texteSecondaire" style={{ textAlign: "center" }}>

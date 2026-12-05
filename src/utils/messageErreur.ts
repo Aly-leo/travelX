@@ -18,7 +18,17 @@ const MESSAGES_BASE: Record<string, string> = {
   agence_non_verifiee: "Votre agence doit être vérifiée avant de publier un départ.", // Publication refusée
   documents_manquants: "Envoyez les 2 documents avant de demander la validation.", // Vérification incomplète
   agence_introuvable: "Aucune agence n'est liée à ce compte.", // Compte voyageur sur un écran d'agence
+  hors_ligne: "Vous êtes hors ligne : cette action demande une connexion internet.", // Envoi d'une photo ou paiement sans réseau (séance 6)
+  "Payload too large": "Cette image est trop lourde. Choisissez-en une plus petite.", // Fichier refusé par Storage (taille maximale du dossier)
+  "mime type": "Ce format d'image n'est pas accepté (JPEG, PNG ou WebP).", // Fichier refusé par Storage (type non autorisé)
 };
+
+// Vrai si l'erreur vient d'une absence de réseau : la requête n'a pas pu atteindre le serveur (utilisée par la file d'attente)
+export function estErreurReseau(erreur: unknown): boolean {
+  if (!erreur || typeof erreur !== "object") return false;
+  const { message } = erreur as { message?: unknown }; // fetch échoue avec « Network request failed »
+  return typeof message === "string" && /network|fetch/i.test(message);
+}
 
 export function messageErreur(erreur: unknown): string {
   // Accepte n'importe quelle erreur, renvoie toujours un texte
@@ -28,7 +38,7 @@ export function messageErreur(erreur: unknown): string {
   if (typeof message === "string") {
     const connu = Object.keys(MESSAGES_BASE).find((cle) => message.includes(cle));
     if (connu) return MESSAGES_BASE[connu]; // Message d'un trigger de la base
-    if (/network|fetch/i.test(message)) return "Pas de connexion au serveur. Vérifiez votre connexion internet."; // Réseau coupé
+    if (estErreurReseau(erreur)) return "Pas de connexion au serveur. Vérifiez votre connexion internet."; // Réseau coupé
   }
   return "Une erreur est survenue. Réessayez."; // Cas non prévu
 }
