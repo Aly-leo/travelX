@@ -35,6 +35,7 @@ for (const fichier of fichiers) {
   const contenu = readFileSync(fichier, "utf8");
   const lignes = contenu.split("\n");
   const estTokens = chemin === "src/theme/tokens.ts";
+  const autoriseHexa = estTokens || chemin === "src/theme/couleursFixes.ts";
   const estTexte = chemin === "src/composants/Texte.tsx";
 
   lignes.forEach((ligne, i) => {
@@ -42,9 +43,14 @@ for (const fichier of fichiers) {
     for (const { motif, message } of interdits) if (motif.test(ligne)) erreurs.push(`${place} — ${message}`);
     if (/import[^;]*\bSafeAreaView\b[^;]*from\s+["']react-native["']/.test(ligne))
       erreurs.push(`${place} — SafeAreaView de react-native interdit`);
-    if (!estTokens && /#[0-9a-fA-F]{3,8}\b/.test(ligne)) erreurs.push(`${place} — couleur hexadécimale hors tokens.ts`);
+    if (!autoriseHexa && /#[0-9a-fA-F]{3,8}\b/.test(ligne))
+      erreurs.push(`${place} — couleur hexadécimale hors tokens.ts / couleursFixes.ts`);
     if (!estTokens && !estTexte && /fontWeight/.test(ligne)) erreurs.push(`${place} — fontWeight hors Texte/tokens.ts`);
   });
+
+  // Séparation données / interface : seul depot.ts importe donnees.ts
+  if (!chemin.endsWith("/depot.ts") && /from\s+["'](\.{1,2}\/)+donnees["']/.test(contenu))
+    erreurs.push(`${chemin} — importe donnees.ts : seul depot.ts le peut`);
 
   // Imports entre fonctionnalités
   const m = chemin.match(/^src\/features\/([^/]+)\//);
