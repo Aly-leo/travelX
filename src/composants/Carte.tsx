@@ -1,8 +1,9 @@
-import { Image, Pressable, View, type ImageSourcePropType } from "react-native";
+import { Pressable, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useTheme } from "@/theme/useTheme";
 import { formaterPrix } from "@/utils/formaterPrix";
 import { Bouton } from "./Bouton";
+import { Photo, type SourcePhoto } from "./Photo"; // Photo avec cache sur le disque (séance 6)
 import { Texte } from "./Texte";
 
 type NomIcone = keyof typeof Ionicons.glyphMap;
@@ -15,7 +16,7 @@ export type InfoCarte = {
 };
 
 type Props = {
-  image: ImageSourcePropType;
+  image: SourcePhoto; // Image de l'agence : fichier de l'application ou logo envoyé par l'agence
   surtitre: string;
   badge?: NomIcone;
   titre: string;
@@ -59,10 +60,9 @@ export function Carte({
     >
       <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: espacements.s }}>
         <View style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: 10 }}>
-          <Image
+          <Photo
             source={image}
-            resizeMode="cover"
-            accessibilityLabel={surtitre}
+            description={surtitre}
             style={{ width: 40, height: 40, borderRadius: rayons.petit, backgroundColor: palette.surface }}
           />
           <View style={{ flex: 1 }}>

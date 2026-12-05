@@ -1,5 +1,9 @@
+import { randomUUID } from "expo-crypto"; // Identifiant créé sur le téléphone (séance 6)
+import { mettreEnAttente } from "@/services/fileAttente"; // File d'attente SQLite des actions faites hors ligne
+import { envoyerPhoto, supprimerPhoto, urlPhoto, type ImageChoisie } from "@/services/photos"; // Photos dans Supabase Storage (séance 6)
 import { supabase } from "@/services/supabase"; // Client Supabase
 import { dateIso, jourComplet, analyserDate } from "@/utils/dates"; // Dates saisies en français
+import { estErreurReseau } from "@/utils/messageErreur"; // Reconnaît une erreur due à l'absence de réseau
 import { prixSaisi, type ValeursAgence, type ValeursDepart } from "./schemas";
 import type { Agence, DepartAgence, DocumentAgence, ReservationRecue, StatutDepart, TypeDocument } from "./types";
 
@@ -16,6 +20,7 @@ type LigneAgence = {
   description: string;
   villes_desservies: string[];
   statut: "en_attente" | "verifiee";
+  logo: string | null; // Chemin du logo dans le dossier « logos »
 };
 
 function versAgence(ligne: LigneAgence): Agence {
@@ -29,6 +34,7 @@ function versAgence(ligne: LigneAgence): Agence {
     description: ligne.description,
     villesDesservies: ligne.villes_desservies,
     statut: ligne.statut,
+    logo: urlPhoto("logos", ligne.logo),
   };
 }
 
@@ -72,13 +78,34 @@ export async function listerDocuments(agenceId: string): Promise<DocumentAgence[
   }));
 }
 
-// Mode test de la maquette : l'envoi est simulé (aucun fichier n'est transféré), seule la ligne du document est enregistrée
-export async function enregistrerDocument(agenceId: string, document: Omit<DocumentAgence, "statut">): Promise<void> {
+// Envoie la photo du document dans le dossier privé « documents-agence », puis enregistre sa ligne (séance 6)
+export async function envoyerDocument(
+  agenceId: string,
+  utilisateurId: string,
+  type: TypeDocument,
+  image: ImageChoisie,
+): Promise<void> {
+  const fichier = await envoyerPhoto("documents-agence", utilisateurId, image, type); // Chemin : <utilisateur>/<type>-<date>.jpg
   const { error } = await supabase.from("documents_agence").upsert(
-    { agence_id: agenceId, type: document.type, nom_fichier: document.nomFichier, taille_octets: document.tailleOctets },
+    { agence_id: agenceId, type, nom_fichier: fichier.chemin, taille_octets: fichier.tailleOctets },
     { onConflict: "agence_id,type", ignoreDuplicates: true }, // Un document déjà envoyé n'est pas remplacé
   );
-  if (error) throw error;
+  if (error) {
+    await supprimerPhoto("documents-agence", fichier.chemin); // La ligne n'a pas été enregistrée : on ne laisse pas un fichier orphelin
+    throw error;
+  }
+}
+
+// Remplace le logo de l'agence : envoi de la nouvelle image, enregistrement de son chemin, puis suppression de l'ancienne
+export async function changerLogo(agenceId: string, utilisateurId: string, image: ImageChoisie): Promise<void> {
+  const ancien = await supabase.from("agences").select("logo").eq("id", agenceId).maybeSingle();
+  const fichier = await envoyerPhoto("logos", utilisateurId, image, "logo");
+  const { error } = await supabase.from("agences").update({ logo: fichier.chemin }).eq("id", agenceId);
+  if (error) {
+    await supprimerPhoto("logos", fichier.chemin);
+    throw error;
+  }
+  await supprimerPhoto("logos", (ancien.data as { logo: string | null } | null)?.logo);
 }
 
 // Les 2 documents sont envoyés : la base valide l'agence automatiquement (fonction soumettre_verification)
@@ -123,12 +150,16 @@ export async function listerDepartsAgence(agenceId: string): Promise<DepartAgenc
   }));
 }
 
+export type ResultatDepart = "cree" | "en_attente"; // Créé tout de suite, ou gardé pour le retour du réseau
+
 // Écran 19. Ajouter un départ : seules les valeurs saisies sont envoyées ; l'agence, son nom et les places occupées sont
 // fixés par le trigger avant_depart, et la publication est refusée tant que l'agence n'est pas vérifiée.
-export async function creerDepart(valeurs: ValeursDepart, statut: StatutDepart): Promise<void> {
+// Sans réseau, le départ entre dans la file d'attente SQLite et part tout seul au retour de la connexion (séance 6).
+export async function creerDepart(valeurs: ValeursDepart, statut: StatutDepart, utilisateurId: string): Promise<ResultatDepart> {
   const date = analyserDate(valeurs.date);
   if (!date) throw new Error("date_invalide"); // Le schéma l'a déjà vérifiée
-  const { error } = await supabase.from("departs").insert({
+  const ligne = {
+    id: `d${randomUUID().replace(/-/g, "").slice(0, 10)}`, // Identifiant créé sur le téléphone : si la ligne est envoyée deux fois, la base refuse le doublon
     ville: valeurs.villeDepart.trim(),
     destination: valeurs.villeArrivee.trim(),
     jour: jourComplet(date),
@@ -138,8 +169,15 @@ export async function creerDepart(valeurs: ValeursDepart, statut: StatutDepart):
     prix: prixSaisi(valeurs.prix),
     capacite: valeurs.places,
     statut,
-  });
-  if (error) throw error;
+  };
+  const { error } = await supabase.from("departs").insert(ligne); // Première tentative d'envoi
+  if (!error) return "cree"; // Réussite : le départ est enregistré
+  if (estErreurReseau(error)) {
+    // Pas de réseau : rien n'est perdu
+    await mettreEnAttente("departs", ligne, utilisateurId); // La ligne attend dans la file SQLite du téléphone
+    return "en_attente"; // Le bandeau l'annonce à l'utilisateur
+  }
+  throw error; // Autre refus (agence non vérifiée, valeur invalide) : l'erreur remonte à l'écran
 }
 
 export async function publierDepart(id: string): Promise<void> {

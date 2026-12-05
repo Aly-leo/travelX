@@ -24,6 +24,7 @@ export type Agence = {
   icone: NomIcone;
   note?: number; // Absente pour une agence inscrite sur TravelX qui n'a pas encore d'avis
   avis?: number;
+  logo?: string; // Adresse du logo envoyé par l'agence inscrite (séance 6)
   badge: { icone: NomIcone; libelle: string };
   gares?: string;
   villes: readonly string[];

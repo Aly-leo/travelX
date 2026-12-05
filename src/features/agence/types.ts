@@ -11,6 +11,7 @@ export type Agence = {
   description: string;
   villesDesservies: readonly string[];
   statut: StatutVerification;
+  logo?: string; // Adresse du logo envoyé par l'agence (séance 6), absente tant qu'aucun logo n'est importé
 };
 
 export type TypeDocument = "rccm" | "piece_identite";
